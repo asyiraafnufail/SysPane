@@ -105,7 +105,7 @@ struct StorageView: View {
                     HStack(spacing: 0) {
                         MetricRow(
                             label: L10n.tr("storage.health", fallback: "Health"),
-                            value: s.healthPercent.map { "\($0)%" } ?? "—",
+                            value: healthValueText(s),
                             tone: healthTone(s)
                         )
                         Rectangle().fill(DesignColors.separator).frame(width: 1)
@@ -264,6 +264,23 @@ struct StorageView: View {
         case .notSupported: return L10n.tr("status.not_supported", fallback: "Not Supported")
         case .unknown: return L10n.tr("status.unknown", fallback: "Unknown")
         }
+    }
+
+    private func healthValueText(_ s: SSDHealthReport) -> String {
+        guard let h = s.healthPercent else {
+            return smartStatusText(s.overallStatus)
+        }
+        let word: String
+        if s.overallStatus == .failing || (s.mediaErrors ?? 0) > 0 || h < 80 {
+            word = s.overallStatus == .failing
+                ? L10n.tr("status.failing", fallback: "Failing")
+                : L10n.tr("status.critical", fallback: "Critical")
+        } else if h < 85 {
+            word = L10n.tr("status.fair", fallback: "Fair")
+        } else {
+            word = L10n.tr("status.verified", fallback: "Verified")
+        }
+        return "\(h)% · \(word)"
     }
 
     private func healthTone(_ s: SSDHealthReport) -> StatusTone {

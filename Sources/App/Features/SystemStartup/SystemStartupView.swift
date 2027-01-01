@@ -19,6 +19,7 @@ struct SystemStartupView: View {
                         appState.refreshAll()
                     }
                     .buttonStyle(PrimaryActionButtonStyle())
+                    .disabled(appState.isRefreshing)
                 }
 
                 memorySection
@@ -187,31 +188,33 @@ struct SystemStartupView: View {
             SectionHeader(L10n.tr("system.quick_actions", fallback: "Quick Actions & Support"))
 
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
                         Button(L10n.tr("system.flush_dns", fallback: "Flush DNS Cache")) {
                             appState.flushDNSCache()
                         }
                         .buttonStyle(SecondaryActionButtonStyle())
+
+                        Button(L10n.tr("system.restart_finder", fallback: "Restart Finder")) {
+                            appState.restartFinder()
+                        }
+                        .buttonStyle(SecondaryActionButtonStyle())
+                        Spacer()
                     }
 
-                    Button(L10n.tr("system.restart_finder", fallback: "Restart Finder")) {
-                        appState.restartFinder()
-                    }
-                    .buttonStyle(SecondaryActionButtonStyle())
+                    HStack(spacing: 10) {
+                        Button(L10n.tr("action.copy_diagnostic_info", fallback: "Copy Diagnostic Info")) {
+                            appState.copyDiagnosticInfo()
+                        }
+                        .buttonStyle(SecondaryActionButtonStyle())
 
-                    Button(L10n.tr("action.copy_diagnostic_info", fallback: "Copy Diagnostic Info")) {
-                        appState.copyDiagnosticInfo()
+                        Button(L10n.tr("action.check_for_updates", fallback: "Check for Updates")) {
+                            appState.checkForUpdates()
+                        }
+                        .buttonStyle(SecondaryActionButtonStyle())
+                        .disabled(appState.isCheckingUpdates)
+                        Spacer()
                     }
-                    .buttonStyle(SecondaryActionButtonStyle())
-
-                    Button(L10n.tr("action.check_for_updates", fallback: "Check for Updates")) {
-                        appState.checkForUpdates()
-                    }
-                    .buttonStyle(SecondaryActionButtonStyle())
-                    .disabled(appState.isCheckingUpdates)
-
-                    Spacer()
                 }
 
                 Text(L10n.tr("system.flush_dns_note", fallback: "Flush DNS Cache requires administrator password when clicked."))

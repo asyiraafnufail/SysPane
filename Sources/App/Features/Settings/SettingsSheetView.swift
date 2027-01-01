@@ -36,28 +36,33 @@ struct SettingsSheetView: View {
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
-                        ForEach(Array(appState.customExclusions.enumerated()), id: \.element) { index, path in
-                            HStack(spacing: 8) {
-                                Text(path)
-                                    .font(.system(size: 11, design: .monospaced))
-                                    .foregroundColor(DesignColors.primaryText)
-                                    .lineLimit(1)
-                                    .truncationMode(.middle)
-                                    .help(path)
-                                Spacer()
-                                Button(L10n.tr("action.remove", fallback: "Remove")) {
-                                    appState.removeExclusion(path: path)
+                        ScrollView {
+                            LazyVStack(spacing: 0) {
+                                ForEach(Array(appState.customExclusions.enumerated()), id: \.element) { index, path in
+                                    HStack(spacing: 8) {
+                                        Text(path)
+                                            .font(.system(size: 11, design: .monospaced))
+                                            .foregroundColor(DesignColors.primaryText)
+                                            .lineLimit(1)
+                                            .truncationMode(.middle)
+                                            .help(path)
+                                        Spacer()
+                                        Button(L10n.tr("action.remove", fallback: "Remove")) {
+                                            appState.removeExclusion(path: path)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .font(.system(size: 11, weight: .medium))
+                                        .foregroundColor(DesignColors.secondaryText)
+                                    }
+                                    .padding(.horizontal, 12)
+                                    .frame(minHeight: 28)
+                                    if index < appState.customExclusions.count - 1 {
+                                        Divider()
+                                    }
                                 }
-                                .buttonStyle(.plain)
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundColor(DesignColors.secondaryText)
-                            }
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 28)
-                            if index < appState.customExclusions.count - 1 {
-                                Divider()
                             }
                         }
+                        .frame(maxHeight: 180)
                     }
                 }
                 .background(DesignColors.surfaceBackground)

@@ -17,6 +17,7 @@ struct BatteryView: View {
                             appState.refreshAll()
                         }
                         .buttonStyle(PrimaryActionButtonStyle())
+                        .disabled(appState.isRefreshing)
                     }
 
                     // Top summary block
@@ -25,6 +26,7 @@ struct BatteryView: View {
                             summaryColumn(
                                 label: L10n.tr("battery.health", fallback: "HEALTH"),
                                 value: bat.healthPercent.map { String(format: "%.1f%%", $0) } ?? "—",
+                                statusWord: healthWord(bat.healthPercent),
                                 tone: healthTone(bat.healthPercent)
                             )
                             summaryColumn(
@@ -113,17 +115,31 @@ struct BatteryView: View {
         }
     }
 
-    private func summaryColumn(label: String, value: String, tone: StatusTone) -> some View {
+    private func summaryColumn(label: String, value: String, statusWord: String? = nil, tone: StatusTone) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
                 .font(.system(size: 11, weight: .semibold))
                 .tracking(0.6)
                 .foregroundColor(DesignColors.secondaryText)
-            Text(value)
-                .font(.system(size: 26, weight: .medium, design: .monospaced))
-                .monospacedDigit()
-                .foregroundColor(tone == .neutral ? DesignColors.primaryText : tone.color)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(value)
+                    .font(.system(size: 26, weight: .medium, design: .monospaced))
+                    .monospacedDigit()
+                    .foregroundColor(tone == .neutral ? DesignColors.primaryText : tone.color)
+                if let statusWord = statusWord {
+                    Text(statusWord)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(tone.color)
+                }
+            }
         }
+    }
+
+    private func healthWord(_ health: Double?) -> String? {
+        guard let h = health else { return nil }
+        if h < 80 { return L10n.tr("status.critical", fallback: "Critical") }
+        if h < 85 { return L10n.tr("status.fair", fallback: "Fair") }
+        return L10n.tr("status.nominal", fallback: "Nominal")
     }
 
     private func healthTone(_ health: Double?) -> StatusTone {
