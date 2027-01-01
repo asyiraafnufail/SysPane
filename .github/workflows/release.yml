@@ -60,3 +60,4 @@ jobs:
             build/*.dmg
             build/SHA256SUMS.txt
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
