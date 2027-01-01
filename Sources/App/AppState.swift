@@ -215,13 +215,12 @@ final class AppState: ObservableObject {
 
             let (metrics, storageOverview, agents) = await (metricsTask, storageTask, agentsTask)
 
-            var initialCatalog: [CacheEntry]?
-            if needsInitialCatalog {
-                initialCatalog = CacheCatalog.discover(
+            let initialCatalog: [CacheEntry]? = needsInitialCatalog
+                ? CacheCatalog.discover(
                     customExclusions: loadedExclusions,
                     bootCampVolumes: storageOverview.bootCampVolumes
                 )
-            }
+                : nil
 
             guard !Task.isCancelled else { return }
             await MainActor.run { [weak self] in

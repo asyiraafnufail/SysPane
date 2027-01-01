@@ -94,7 +94,7 @@ else
         done < <(find "$ROOT_DIR/Sources/App" -name '*.swift' -print0 | sort -z)
 
         EXTRA_MODULE_ARGS=()
-        EXTRA_OBJS=()
+        EXTRA_LINKER_OBJS=()
         if [[ -f "$ROOT_DIR/Sources/CSmartBridge/CSmartBridge.c" ]]; then
             C_OBJ="$OBJ_DIR/CSmartBridge.o"
             clang -c -O2 -std=c11 -Wall -Wextra \
@@ -104,7 +104,7 @@ else
                 -I "$ROOT_DIR/Sources/CSmartBridge/include" \
                 "$ROOT_DIR/Sources/CSmartBridge/CSmartBridge.c" -o "$C_OBJ"
             EXTRA_MODULE_ARGS+=(-I "$ROOT_DIR/Sources/CSmartBridge/include")
-            EXTRA_OBJS+=("$C_OBJ")
+            EXTRA_LINKER_OBJS+=(-Xlinker "$C_OBJ")
         fi
 
         echo "==> Compiling SysPaneCore module..."
@@ -125,8 +125,8 @@ else
             -I "$OBJ_DIR" \
             "${EXTRA_MODULE_ARGS[@]}" \
             "${APP_SOURCES[@]}" \
-            "$OBJ_DIR/SysPaneCore.o" \
-            "${EXTRA_OBJS[@]}" \
+            -Xlinker "$OBJ_DIR/SysPaneCore.o" \
+            "${EXTRA_LINKER_OBJS[@]}" \
             -framework SwiftUI -framework AppKit -framework IOKit -framework CoreFoundation \
             -Xlinker -dead_strip \
             -o "$MACOS_DIR/$PRODUCT_NAME"
