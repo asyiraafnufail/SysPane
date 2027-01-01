@@ -85,8 +85,19 @@ final class AppState: ObservableObject {
     @Published var updateReleaseURL: URL?
     @Published var actionFeedback: String?
 
+    @Published var thermalSensors: ThermalSensorsInfo?
+    @Published var healthHistory: [HealthHistoryPoint] = []
+    @Published var largeFileTargetDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Downloads", isDirectory: true)
+    @Published var largeFilePreset: LargeFileFilterPreset = .over500MB
+    @Published var largeFiles: [LargeFileItem] = []
+    @Published var isScanningLargeFiles: Bool = false
+    @Published var showAuditLogSheet: Bool = false
+    @Published var auditLogEntries: [AuditLogEntry] = []
+
     let exclusionStore = ExclusionStore()
     let auditLogService = AuditLogService()
+    let healthHistoryService = HealthHistoryService()
 
     var appVersion: String {
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.1.0"
@@ -101,6 +112,7 @@ final class AppState: ObservableObject {
     private var scanTask: Task<Void, Never>?
     private var refreshTask: Task<Void, Never>?
     private var trashTask: Task<Void, Never>?
+    private var largeFileScanTask: Task<Void, Never>?
 
     init() {
         // Keep main-thread init ultra fast: only cheap in-process metrics, defer disk/TCC I/O to refreshAll().
@@ -123,6 +135,7 @@ final class AppState: ObservableObject {
         scanTask?.cancel()
         refreshTask?.cancel()
         trashTask?.cancel()
+        largeFileScanTask?.cancel()
     }
 
     func setWindowActive(_ active: Bool) {
@@ -177,6 +190,10 @@ final class AppState: ObservableObject {
                     systemMetrics = updatedMetrics
                 }
             }
+            let latestSensors = SMCService.readSensors()
+            if latestSensors != thermalSensors {
+                thermalSensors = latestSensors
+            }
         }
 
         if selectedTab == .overview || selectedTab == .storage {
@@ -201,6 +218,7 @@ final class AppState: ObservableObject {
         refreshTask?.cancel()
         isRefreshing = true
         let store = exclusionStore
+        let history = healthHistoryService
         let needsInitialCatalog = cacheEntries.isEmpty && !isScanning
 
         refreshTask = Task.detached(priority: .utility) { [weak self] in
@@ -210,10 +228,12 @@ final class AppState: ObservableObject {
 
             let loadedExclusions = store.load()
             let bat = BatteryService.readCurrentBattery()
+            let sensors = SMCService.readSensors()
             let fda = PermissionsChecker.checkFullDiskAccess()
             let translocated = TranslocationCheck.isCurrentAppTranslocated
 
             let (metrics, storageOverview, agents) = await (metricsTask, storageTask, agentsTask)
+            let recordedHistory = (try? history.recordSnapshot(battery: bat, smart: storageOverview.smart)) ?? history.readPoints()
 
             let initialCatalog: [CacheEntry]? = needsInitialCatalog
                 ? CacheCatalog.discover(
@@ -228,7 +248,9 @@ final class AppState: ObservableObject {
                 self.customExclusions = loadedExclusions
                 self.systemMetrics = metrics
                 self.battery = bat
+                self.thermalSensors = sensors
                 self.storage = storageOverview
+                self.healthHistory = recordedHistory
                 self.launchAgents = agents
                 self.fdaStatus = fda
                 self.isTranslocated = translocated
@@ -399,6 +421,102 @@ final class AppState: ObservableObject {
         let dir = auditLogService.logDirectoryURL
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         NSWorkspace.shared.open(dir)
+    }
+
+    func openAuditLogSheet() {
+        let log = auditLogService
+        Task.detached(priority: .utility) { [weak self] in
+            let entries = log.readEntries()
+            await MainActor.run { [weak self] in
+                self?.auditLogEntries = entries
+                self?.showAuditLogSheet = true
+            }
+        }
+    }
+
+    // MARK: Large & Old Files Actions
+
+    func startLargeFileScan() {
+        largeFileScanTask?.cancel()
+        isScanningLargeFiles = true
+        let dir = largeFileTargetDirectory
+        let preset = largeFilePreset
+        let exclusions = customExclusions
+
+        largeFileScanTask = Task.detached(priority: .utility) { [weak self] in
+            let items = LargeFileFinderService.scan(
+                directory: dir,
+                preset: preset,
+                customExclusions: exclusions
+            )
+            guard !Task.isCancelled else { return }
+            await MainActor.run { [weak self] in
+                self?.largeFiles = items
+                self?.isScanningLargeFiles = false
+            }
+        }
+    }
+
+    func cancelLargeFileScan() {
+        largeFileScanTask?.cancel()
+        isScanningLargeFiles = false
+    }
+
+    func trashLargeFile(_ item: LargeFileItem) {
+        let exclusions = customExclusions
+        let auditLog = auditLogService
+        Task.detached(priority: .utility) { [weak self] in
+            let report = LargeFileFinderService.moveToTrash(
+                item: item,
+                customExclusions: exclusions,
+                auditLog: auditLog
+            )
+            await MainActor.run { [weak self] in
+                guard let self = self else { return }
+                if report.movedCount > 0 {
+                    self.largeFiles.removeAll { $0.id == item.id }
+                    self.actionFeedback = L10n.fmt(
+                        "cleaner.report_format",
+                        fallback: "Moved %d items (%@) to Trash · %d skipped",
+                        report.movedCount,
+                        ByteFormatter.formatDisk(report.movedBytes),
+                        report.skipped.count
+                    )
+                } else if let reason = report.skipped.first?.reason {
+                    self.actionFeedback = reason
+                }
+            }
+        }
+    }
+
+    func exportDiagnosticReport(to url: URL) {
+        let ctx = DiagnosticContext(
+            appVersion: appVersion,
+            buildNumber: buildNumber,
+            macOSVersion: systemMetrics?.osVersion ?? SystemMetricsService.osVersionString,
+            architecture: systemMetrics?.architecture ?? SystemMetricsService.cpuArchitecture,
+            hardwareModel: systemMetrics?.hardwareModel ?? SystemMetricsService.readHardwareModel(),
+            pageSizeBytes: systemMetrics?.memory.pageSize ?? 0,
+            fdaStatus: fdaStatus,
+            isTranslocated: isTranslocated,
+            smartSource: storage?.smart.source ?? .unavailable,
+            smartBridgeStatus: storage?.smart.nativeBridgeStatus,
+            hasBattery: battery != nil
+        )
+        let content = DiagnosticExporter.formatMarkdownReport(
+            context: ctx,
+            storage: storage,
+            battery: battery,
+            metrics: systemMetrics,
+            sensors: thermalSensors,
+            launchAgentCount: launchAgents.count
+        )
+        do {
+            try Data(content.utf8).write(to: url, options: .atomic)
+            actionFeedback = L10n.tr("feedback.report_exported", fallback: "Diagnostic report exported.")
+        } catch {
+            actionFeedback = L10n.fmt("feedback.report_export_failed_format", fallback: "Failed to export report: %@", error.localizedDescription)
+        }
     }
 
     // MARK: System & Support Actions

@@ -254,3 +254,33 @@
 "catalog.note.cloud_mount" = "Mount penyedia cloud yang dilindungi.";
 "catalog.note.bootcamp" = "Partisi Windows yang dilindungi (baca saja).";
 "catalog.note.custom_exclusion" = "Pengecualian kustom yang diatur pengguna.";
+
+/* v1.1 Features: Large Files, Health History, Audit Log, Agent Filter, Export, SMC */
+"storage.large_files" = "File Besar & Lama";
+"storage.choose_folder" = "Pilih Folder...";
+"storage.preset_100mb" = "> 100 MB";
+"storage.preset_500mb" = "> 500 MB";
+"storage.preset_1gb" = "> 1 GB";
+"storage.preset_old_6m" = "Lebih dari 6 bln";
+"storage.no_large_files" = "Tidak ada file yang cocok.";
+"storage.large_file_alert_title" = "Pindahkan File ke Trash?";
+"storage.large_file_alert_message_format" = "%@ (%@) akan dipindahkan ke Trash.";
+"history.title" = "Riwayat Kesehatan";
+"history.days_format" = "%d hari tercatat";
+"history.ssd_trend_format" = "SSD Δ %+d%% · Tertulis Δ +%.2f TB";
+"history.battery_trend_format" = "Baterai Δ %+.1f%% · Siklus Δ +%d";
+"audit.title" = "Riwayat Audit Pembersihan";
+"audit.view_history" = "Lihat Riwayat";
+"audit.open_folder" = "Buka Folder";
+"audit.empty" = "Belum ada sesi pembersihan tercatat.";
+"audit.entry_format" = "%d dipindah (%@) · %d dilewati";
+"system.search_placeholder" = "Filter label...";
+"system.scope_all" = "Semua";
+"system.showing_count_format" = "Menampilkan %d / %d";
+"action.export_report" = "Ekspor Laporan...";
+"feedback.report_exported" = "Laporan diagnostik berhasil diekspor.";
+"feedback.report_export_failed_format" = "Gagal mengekspor laporan: %@";
+"system.thermal_fans" = "Termal & Kipas";
+"system.cpu_temperature" = "Suhu CPU";
+"system.fan_speed" = "Kecepatan Kipas";
+"system.fan_speed_format" = "Kipas %d";

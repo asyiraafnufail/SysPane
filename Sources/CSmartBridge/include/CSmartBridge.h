@@ -2,6 +2,7 @@
 #define SYSPANE_CSMARTBRIDGE_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,6 +36,16 @@ typedef struct {
 } CSmartNVMeReport;
 
 CSmartNVMeReport csmart_read_nvme_smart(void);
+
+typedef struct {
+    bool isSupported;
+    bool hasCPUTemp;
+    double cpuTempCelsius;
+    int32_t fanCount;
+    int32_t fanRPMs[4];
+} CSMCSensorsReport;
+
+CSMCSensorsReport csmart_read_smc_sensors(void);
 
 #ifdef __cplusplus
 }

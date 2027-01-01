@@ -608,6 +608,83 @@ do {
         return await task.value
     }
     check("CacheCleanerService scan handles Task cancellation cleanly", cancelRes.count == 1)
+
+    // 15. v1.1 Features: SMC decoders, live SMC, HealthHistory, LargeFileFinder & Markdown export
+    check(
+        "SMCService decodes sp78, fpe2, and little-endian flt",
+        abs(SMCService.decodeSP78(0x32, 0x80) - 50.5) < 0.001
+            && abs(SMCService.decodeFPE2(0x1F, 0x41) - 2000.25) < 0.001
+            && abs(SMCService.decodeFloatLE((0x00, 0x00, 0x2A, 0x42)) - 42.5) < 0.001
+    )
+    let liveSensors = SMCService.readSensors()
+    let cpuStr = liveSensors.cpuTemperatureCelsius.map { String(format: "%.1f C", $0) } ?? "n/a"
+    let fanStr = liveSensors.fans.map { "Fan\($0.index)=\($0.rpm)rpm" }.joined(separator: ", ")
+    print("  [INFO] SMC: supported=\(liveSensors.isSupported), CPU=\(cpuStr), fans=[\(fanStr)]")
+
+    let histURL = tempRoot.appendingPathComponent("history/health-history.jsonl")
+    let histService = HealthHistoryService(fileURL: histURL, maxEntries: 3, fileManager: fm)
+    let d1 = ISO8601DateFormatter().date(from: "2027-01-01T10:00:00Z")!
+    let d1b = ISO8601DateFormatter().date(from: "2027-01-01T18:00:00Z")!
+    let d2 = ISO8601DateFormatter().date(from: "2027-01-02T10:00:00Z")!
+    let hBat1 = BatteryInfo(healthPercent: 85.0, chargePercent: 90, currentCapacityMah: 4000, maxCapacityMah: 4250, designCapacityMah: 5000, cycleCount: 600, chargingState: .full, voltageMV: 12000, amperageMA: 0, powerWatts: 0, adapterWatts: 60, adapterName: nil, timeEstimateMinutes: nil, temperatureCelsius: 30)
+    let hBat2 = BatteryInfo(healthPercent: 84.0, chargePercent: 90, currentCapacityMah: 4000, maxCapacityMah: 4200, designCapacityMah: 5000, cycleCount: 602, chargingState: .full, voltageMV: 12000, amperageMA: 0, powerWatts: 0, adapterWatts: 60, adapterName: nil, timeEstimateMinutes: nil, temperatureCelsius: 31)
+    let hSSD1 = SSDHealthReport(source: .nativeNVMe, overallStatus: .verified, healthPercent: 87, dataWrittenTB: 150.0)
+    let hSSD2 = SSDHealthReport(source: .nativeNVMe, overallStatus: .verified, healthPercent: 86, dataWrittenTB: 152.5)
+    try histService.recordSnapshot(battery: hBat1, smart: hSSD1, date: d1)
+    try histService.recordSnapshot(battery: hBat1, smart: hSSD1, date: d1b)
+    let hPts = try histService.recordSnapshot(battery: hBat2, smart: hSSD2, date: d2)
+    let hTrend = HealthHistoryService.summarizeTrend(points: hPts)
+    check(
+        "HealthHistoryService deduplicates same day & computes deltas",
+        hPts.count == 2 && hTrend.batteryCyclesDelta == 2 && hTrend.ssdHealthDelta == -1
+    )
+
+    let protectedLarge = LargeFileItem(
+        id: pioneerFile.path,
+        url: pioneerFile,
+        name: "rekordbox.db",
+        sizeBytes: 2,
+        lastModified: nil,
+        lastAccessed: nil
+    )
+    let largeSkipReport = LargeFileFinderService.moveToTrash(
+        item: protectedLarge,
+        homeDirectory: fakeHome,
+        trashHandler: { _ in throw NSError(domain: "Test", code: 1) },
+        fileManager: fm
+    )
+    check(
+        "LargeFileFinderService rejects protected file before Trash",
+        largeSkipReport.movedCount == 0 && largeSkipReport.skipped.count == 1
+    )
+
+    let mdReport = DiagnosticExporter.formatMarkdownReport(
+        context: DiagnosticContext(
+            appVersion: "0.1.0",
+            buildNumber: "1",
+            macOSVersion: "13.7.8",
+            architecture: "x86_64",
+            hardwareModel: "MacBookPro15,2",
+            pageSizeBytes: 4096,
+            fdaStatus: .limited,
+            isTranslocated: false,
+            smartSource: .nativeNVMe,
+            smartBridgeStatus: "supported",
+            hasBattery: true
+        ),
+        storage: nil,
+        battery: nil,
+        metrics: nil,
+        sensors: ThermalSensorsInfo(cpuTemperatureCelsius: 52.3, fans: [FanReading(index: 0, rpm: 2100)], isSupported: true),
+        launchAgentCount: 4
+    )
+    check(
+        "DiagnosticExporter Markdown report includes SMC & redacts paths",
+        mdReport.contains("# SysPane Diagnostic Report")
+            && mdReport.contains("52.3 C")
+            && mdReport.contains("2100 RPM")
+            && !mdReport.contains("/Users/")
+    )
 } catch {
     failed += 1
     print("[FAIL] Unexpected error: \(error)")

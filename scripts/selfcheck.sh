@@ -29,16 +29,20 @@ fi
 
 EXTRA_MODULE_ARGS=()
 EXTRA_LINK_ARGS=(-framework IOKit -framework CoreFoundation -framework AppKit)
-if [[ -f "$ROOT_DIR/Sources/CSmartBridge/CSmartBridge.c" ]]; then
-    clang -c -std=c11 -Wall -Wextra \
-        -arch "$ARCH" \
-        -isysroot "$SDK" \
-        -mmacosx-version-min=13.0 \
-        -I "$ROOT_DIR/Sources/CSmartBridge/include" \
-        "$ROOT_DIR/Sources/CSmartBridge/CSmartBridge.c" \
-        -o "$OUT_DIR/CSmartBridge.o"
+if [[ -d "$ROOT_DIR/Sources/CSmartBridge" ]]; then
+    for cfile in "$ROOT_DIR"/Sources/CSmartBridge/*.c; do
+        [[ -f "$cfile" ]] || continue
+        obj="$OUT_DIR/$(basename "${cfile%.c}").o"
+        clang -c -std=c11 -Wall -Wextra \
+            -arch "$ARCH" \
+            -isysroot "$SDK" \
+            -mmacosx-version-min=13.0 \
+            -I "$ROOT_DIR/Sources/CSmartBridge/include" \
+            "$cfile" \
+            -o "$obj"
+        EXTRA_LINK_ARGS+=("$obj")
+    done
     EXTRA_MODULE_ARGS+=(-I "$ROOT_DIR/Sources/CSmartBridge/include")
-    EXTRA_LINK_ARGS+=("$OUT_DIR/CSmartBridge.o")
 fi
 
 swiftc \

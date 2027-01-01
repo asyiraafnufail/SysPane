@@ -13,6 +13,7 @@ SysPane is built to inspect and clean your Mac locally without collecting any pe
 To operate transparently, SysPane writes only small local configuration and audit files on your Mac:
 - `~/Library/Application Support/SysPane/exclusions.json` — paths you manually add to Custom Exclusions.
 - `~/Library/Application Support/SysPane/logs/cleanup-history.jsonl` — local record of items moved to Trash (timestamp, path, size, result), rotated locally.
+- `~/Library/Application Support/SysPane/logs/health-history.jsonl` — optional daily summary of battery health/cycles and SSD health/TBW recorded only when you open SysPane (no background daemon).
 
 These files never leave your computer. Deleting `~/Library/Application Support/SysPane/` removes them completely.
 

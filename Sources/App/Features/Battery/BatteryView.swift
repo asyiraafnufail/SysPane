@@ -102,6 +102,10 @@ struct BatteryView: View {
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     }
+
+                    if appState.healthHistory.contains(where: { $0.batteryHealthPercent != nil }) {
+                        batteryHistorySection
+                    }
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 20)
@@ -112,6 +116,35 @@ struct BatteryView: View {
                 title: L10n.tr("status.no_battery", fallback: "No internal battery detected"),
                 description: L10n.tr("battery.desktop_description", fallback: "This Mac appears to be powered directly by AC without an internal battery pack.")
             )
+        }
+    }
+
+    private var batteryHistorySection: some View {
+        let trend = HealthHistoryService.summarizeTrend(points: appState.healthHistory)
+        let recent = Array(appState.healthHistory.suffix(5).reversed())
+        return VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(L10n.tr("history.title", fallback: "Health History")) {
+                if let hd = trend.batteryHealthDelta, let cd = trend.batteryCyclesDelta {
+                    Text(L10n.fmt("history.battery_trend_format", fallback: "Battery Δ %+.1f%% · Cycles Δ +%d", hd, cd))
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(DesignColors.secondaryText)
+                } else {
+                    Text(L10n.fmt("history.days_format", fallback: "%d days recorded", trend.recordedDays))
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(DesignColors.tertiaryText)
+                }
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(recent.enumerated()), id: \.element.id) { idx, pt in
+                    let hp = pt.batteryHealthPercent.map { String(format: "%.1f%%", $0) } ?? "—"
+                    let cyc = pt.batteryCycles.map { "\($0) cycles" } ?? "—"
+                    MetricRow(label: pt.dayKey, value: "\(hp) · \(cyc)")
+                    if idx < recent.count - 1 { Divider() }
+                }
+            }
+            .background(DesignColors.surfaceBackground)
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(DesignColors.separator, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
     }
 

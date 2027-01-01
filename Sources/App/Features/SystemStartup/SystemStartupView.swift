@@ -1,11 +1,23 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 import SysPaneCore
 
 struct SystemStartupView: View {
     @EnvironmentObject private var appState: AppState
     @State private var inspectedAgent: LaunchAgentItem?
     @State private var inspectedPlistText: String = ""
+    @State private var agentSearchText: String = ""
+    @State private var agentScopeFilter: LaunchAgentScope? = nil
+
+    private var filteredLaunchAgents: [LaunchAgentItem] {
+        let query = agentSearchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return appState.launchAgents.filter { agent in
+            if let scope = agentScopeFilter, agent.scope != scope { return false }
+            if !query.isEmpty && !agent.label.lowercased().contains(query) { return false }
+            return true
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -23,6 +35,9 @@ struct SystemStartupView: View {
                 }
 
                 memorySection
+                if let sensors = appState.thermalSensors, sensors.cpuTemperatureCelsius != nil || !sensors.fans.isEmpty {
+                    thermalFansSection(sensors)
+                }
                 launchAgentsSection
                 quickActionsSection
             }
@@ -123,13 +138,52 @@ struct SystemStartupView: View {
         }
     }
 
+    private func thermalFansSection(_ sensors: ThermalSensorsInfo) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(L10n.tr("system.thermal_fans", fallback: "Thermal & Fans")) {
+                Text(L10n.tr("status.read_only", fallback: "Read-only"))
+                    .font(.system(size: 11))
+                    .foregroundColor(DesignColors.tertiaryText)
+            }
+            VStack(spacing: 0) {
+                if let cpu = sensors.cpuTemperatureCelsius {
+                    MetricRow(
+                        label: L10n.tr("system.cpu_temperature", fallback: "CPU Temperature"),
+                        value: String(format: "%.1f °C", cpu),
+                        tone: cpu > 90 ? .critical : (cpu > 75 ? .warning : .good)
+                    )
+                }
+                ForEach(Array(sensors.fans.enumerated()), id: \.element.id) { idx, fan in
+                    if idx > 0 || sensors.cpuTemperatureCelsius != nil { Divider() }
+                    MetricRow(
+                        label: L10n.fmt("system.fan_speed_format", fallback: "Fan %d", fan.index + 1),
+                        value: "\(fan.rpm) RPM"
+                    )
+                }
+            }
+            .background(DesignColors.surfaceBackground)
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(DesignColors.separator, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+
     private var launchAgentsSection: some View {
-        let agents = appState.launchAgents
+        let agents = filteredLaunchAgents
         return VStack(alignment: .leading, spacing: 8) {
             SectionHeader(L10n.tr("system.launch_agents", fallback: "LaunchAgents & Daemons")) {
-                Text(L10n.fmt("system.read_only_count_format", fallback: "Read-only · %d", agents.count))
+                Text(L10n.fmt("system.showing_count_format", fallback: "Showing %d / %d", agents.count, appState.launchAgents.count))
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundColor(DesignColors.tertiaryText)
+            }
+
+            HStack(spacing: 8) {
+                TextField(L10n.tr("system.search_placeholder", fallback: "Filter labels..."), text: $agentSearchText)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(size: 12))
+                scopeFilterButton(nil, title: L10n.tr("system.scope_all", fallback: "All"))
+                scopeFilterButton(.userAgent, title: L10n.tr("system.scope_user", fallback: "User"))
+                scopeFilterButton(.systemAgent, title: L10n.tr("system.scope_system", fallback: "System"))
+                scopeFilterButton(.systemDaemon, title: L10n.tr("system.scope_daemon", fallback: "Daemon"))
             }
 
             LazyVStack(spacing: 0) {
@@ -208,6 +262,11 @@ struct SystemStartupView: View {
                         }
                         .buttonStyle(SecondaryActionButtonStyle())
 
+                        Button(L10n.tr("action.export_report", fallback: "Export Report...")) {
+                            exportReportViaSavePanel()
+                        }
+                        .buttonStyle(SecondaryActionButtonStyle())
+
                         Button(L10n.tr("action.check_for_updates", fallback: "Check for Updates")) {
                             appState.checkForUpdates()
                         }
@@ -250,6 +309,29 @@ struct SystemStartupView: View {
                     .stroke(DesignColors.separator, lineWidth: 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+
+    private func scopeFilterButton(_ scope: LaunchAgentScope?, title: String) -> some View {
+        let selected = agentScopeFilter == scope
+        return Button(title) {
+            agentScopeFilter = scope
+        }
+        .buttonStyle(.plain)
+        .font(.system(size: 11, weight: selected ? .semibold : .regular))
+        .foregroundColor(selected ? DesignColors.primaryText : DesignColors.secondaryText)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(selected ? DesignColors.surfaceBackground : Color.clear))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(selected ? DesignColors.separator : Color.clear, lineWidth: 1))
+    }
+
+    private func exportReportViaSavePanel() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "syspane-report.md"
+        panel.allowedContentTypes = [.plainText]
+        if panel.runModal() == .OK, let url = panel.url {
+            appState.exportDiagnosticReport(to: url)
         }
     }
 

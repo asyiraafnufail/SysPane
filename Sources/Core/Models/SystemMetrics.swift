@@ -91,3 +91,27 @@ public struct SystemMetricsSnapshot: Equatable, Sendable {
         self.hardwareModel = hardwareModel
     }
 }
+
+public struct FanReading: Identifiable, Equatable, Sendable {
+    public let id: Int
+    public let index: Int
+    public let rpm: Int
+
+    public init(index: Int, rpm: Int) {
+        self.id = index
+        self.index = index
+        self.rpm = rpm
+    }
+}
+
+public struct ThermalSensorsInfo: Equatable, Sendable {
+    public let cpuTemperatureCelsius: Double?
+    public let fans: [FanReading]
+    public let isSupported: Bool
+
+    public init(cpuTemperatureCelsius: Double?, fans: [FanReading], isSupported: Bool) {
+        self.cpuTemperatureCelsius = cpuTemperatureCelsius
+        self.fans = fans
+        self.isSupported = isSupported
+    }
+}

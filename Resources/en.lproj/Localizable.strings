@@ -254,3 +254,33 @@
 "catalog.note.cloud_mount" = "Protected cloud provider mount.";
 "catalog.note.bootcamp" = "Protected Windows partition (read-only).";
 "catalog.note.custom_exclusion" = "Custom exclusion configured by user.";
+
+/* v1.1 Features: Large Files, Health History, Audit Log, Agent Filter, Export, SMC */
+"storage.large_files" = "Large & Old Files";
+"storage.choose_folder" = "Choose Folder...";
+"storage.preset_100mb" = "> 100 MB";
+"storage.preset_500mb" = "> 500 MB";
+"storage.preset_1gb" = "> 1 GB";
+"storage.preset_old_6m" = "Older than 6 mo";
+"storage.no_large_files" = "No matching files found.";
+"storage.large_file_alert_title" = "Move File to Trash?";
+"storage.large_file_alert_message_format" = "%@ (%@) will be moved to Trash.";
+"history.title" = "Health History";
+"history.days_format" = "%d days recorded";
+"history.ssd_trend_format" = "SSD Δ %+d%% · Written Δ +%.2f TB";
+"history.battery_trend_format" = "Battery Δ %+.1f%% · Cycles Δ +%d";
+"audit.title" = "Cleanup Audit Log";
+"audit.view_history" = "View History";
+"audit.open_folder" = "Open Folder";
+"audit.empty" = "No cleanup sessions recorded yet.";
+"audit.entry_format" = "%d moved (%@) · %d skipped";
+"system.search_placeholder" = "Filter labels...";
+"system.scope_all" = "All";
+"system.showing_count_format" = "Showing %d / %d";
+"action.export_report" = "Export Report...";
+"feedback.report_exported" = "Diagnostic report exported.";
+"feedback.report_export_failed_format" = "Failed to export report: %@";
+"system.thermal_fans" = "Thermal & Fans";
+"system.cpu_temperature" = "CPU Temperature";
+"system.fan_speed" = "Fan Speed";
+"system.fan_speed_format" = "Fan %d";

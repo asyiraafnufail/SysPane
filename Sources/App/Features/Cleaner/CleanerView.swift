@@ -115,6 +115,13 @@ struct CleanerView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundColor(DesignColors.primaryText)
 
+                    Button(L10n.tr("audit.view_history", fallback: "View History")) {
+                        appState.openAuditLogSheet()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(DesignColors.secondaryText)
+
                     Button(L10n.tr("action.open_audit_log", fallback: "Open Audit Log")) {
                         appState.openAuditLogFolder()
                     }
@@ -128,6 +135,10 @@ struct CleanerView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 20)
+        }
+        .sheet(isPresented: $appState.showAuditLogSheet) {
+            AuditLogSheetView()
+                .environmentObject(appState)
         }
         .alert(L10n.tr("cleaner.alert_title", fallback: "Move Selected Items to Trash?"), isPresented: $showTrashConfirm) {
             Button(L10n.tr("action.cancel", fallback: "Cancel"), role: .cancel) {}

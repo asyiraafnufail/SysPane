@@ -95,16 +95,19 @@ else
 
         EXTRA_MODULE_ARGS=()
         EXTRA_LINKER_OBJS=()
-        if [[ -f "$ROOT_DIR/Sources/CSmartBridge/CSmartBridge.c" ]]; then
-            C_OBJ="$OBJ_DIR/CSmartBridge.o"
-            clang -c -O2 -std=c11 -Wall -Wextra \
-                -arch "$HOST_ARCH" \
-                -isysroot "$SDK" \
-                -mmacosx-version-min=13.0 \
-                -I "$ROOT_DIR/Sources/CSmartBridge/include" \
-                "$ROOT_DIR/Sources/CSmartBridge/CSmartBridge.c" -o "$C_OBJ"
+        if [[ -d "$ROOT_DIR/Sources/CSmartBridge" ]]; then
+            for cfile in "$ROOT_DIR"/Sources/CSmartBridge/*.c; do
+                [[ -f "$cfile" ]] || continue
+                cobj="$OBJ_DIR/$(basename "${cfile%.c}").o"
+                clang -c -O2 -std=c11 -Wall -Wextra \
+                    -arch "$HOST_ARCH" \
+                    -isysroot "$SDK" \
+                    -mmacosx-version-min=13.0 \
+                    -I "$ROOT_DIR/Sources/CSmartBridge/include" \
+                    "$cfile" -o "$cobj"
+                EXTRA_LINKER_OBJS+=(-Xlinker "$cobj")
+            done
             EXTRA_MODULE_ARGS+=(-I "$ROOT_DIR/Sources/CSmartBridge/include")
-            EXTRA_LINKER_OBJS+=(-Xlinker "$C_OBJ")
         fi
 
         echo "==> Compiling SysPaneCore module..."

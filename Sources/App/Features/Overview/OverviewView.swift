@@ -67,6 +67,20 @@ struct OverviewView: View {
                             label: L10n.tr("overview.architecture", fallback: "Architecture"),
                             value: architectureText
                         )
+                        if let cpu = appState.thermalSensors?.cpuTemperatureCelsius {
+                            Divider()
+                            MetricRow(
+                                label: L10n.tr("system.cpu_temperature", fallback: "CPU Temperature"),
+                                value: String(format: "%.1f °C", cpu)
+                            )
+                        }
+                        if let firstFan = appState.thermalSensors?.fans.first {
+                            Divider()
+                            MetricRow(
+                                label: L10n.tr("system.fan_speed", fallback: "Fan Speed"),
+                                value: "\(firstFan.rpm) RPM"
+                            )
+                        }
                     }
                     .background(DesignColors.surfaceBackground)
                     .overlay(

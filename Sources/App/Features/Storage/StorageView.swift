@@ -1,8 +1,10 @@
 import SwiftUI
+import AppKit
 import SysPaneCore
 
 struct StorageView: View {
     @EnvironmentObject private var appState: AppState
+    @State private var pendingTrashFile: LargeFileItem?
 
     var body: some View {
         ScrollView {
@@ -21,6 +23,10 @@ struct StorageView: View {
 
                 apfsSection
                 smartSection
+                if appState.healthHistory.contains(where: { $0.ssdHealthPercent != nil || $0.ssdWrittenTB != nil }) {
+                    ssdHistorySection
+                }
+                largeFilesSection
                 snapshotsSection
 
                 if let bootCamp = appState.storage?.bootCampVolumes, !bootCamp.isEmpty {
@@ -29,6 +35,157 @@ struct StorageView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 20)
+        }
+        .alert(
+            L10n.tr("storage.large_file_alert_title", fallback: "Move File to Trash?"),
+            isPresented: Binding(
+                get: { pendingTrashFile != nil },
+                set: { if !$0 { pendingTrashFile = nil } }
+            ),
+            presenting: pendingTrashFile
+        ) { file in
+            Button(L10n.tr("action.cancel", fallback: "Cancel"), role: .cancel) {}
+            Button(L10n.tr("action.move_to_trash", fallback: "Move to Trash"), role: .destructive) {
+                appState.trashLargeFile(file)
+            }
+        } message: { file in
+            Text(L10n.fmt(
+                "storage.large_file_alert_message_format",
+                fallback: "%@ (%@) will be moved to Trash.",
+                file.name,
+                ByteFormatter.formatDisk(file.sizeBytes)
+            ))
+        }
+    }
+
+    private var ssdHistorySection: some View {
+        let trend = HealthHistoryService.summarizeTrend(points: appState.healthHistory)
+        let recent = Array(appState.healthHistory.suffix(5).reversed())
+        return VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(L10n.tr("history.title", fallback: "Health History")) {
+                if let hd = trend.ssdHealthDelta, let wd = trend.ssdWrittenDeltaTB {
+                    Text(L10n.fmt("history.ssd_trend_format", fallback: "SSD Δ %+d%% · Written Δ +%.2f TB", hd, wd))
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(DesignColors.secondaryText)
+                } else {
+                    Text(L10n.fmt("history.days_format", fallback: "%d days recorded", trend.recordedDays))
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(DesignColors.tertiaryText)
+                }
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(recent.enumerated()), id: \.element.id) { idx, pt in
+                    let healthStr = pt.ssdHealthPercent.map { "\($0)%" } ?? "—"
+                    let tbStr = pt.ssdWrittenTB.map { String(format: "%.2f TB", $0) } ?? "—"
+                    MetricRow(label: pt.dayKey, value: "\(healthStr) · \(tbStr)")
+                    if idx < recent.count - 1 { Divider() }
+                }
+            }
+            .background(DesignColors.surfaceBackground)
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(DesignColors.separator, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+
+    private var largeFilesSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(L10n.tr("storage.large_files", fallback: "Large & Old Files")) {
+                Text(appState.largeFileTargetDirectory.lastPathComponent)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(DesignColors.secondaryText)
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Button(L10n.tr("storage.choose_folder", fallback: "Choose Folder...")) {
+                        pickLargeFileFolder()
+                    }
+                    .buttonStyle(SecondaryActionButtonStyle())
+
+                    Picker("", selection: $appState.largeFilePreset) {
+                        ForEach(LargeFileFilterPreset.allCases) { preset in
+                            Text(preset.title).tag(preset)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 140)
+
+                    Spacer()
+
+                    if appState.isScanningLargeFiles {
+                        Button(L10n.tr("action.cancel", fallback: "Cancel")) {
+                            appState.cancelLargeFileScan()
+                        }
+                        .buttonStyle(SecondaryActionButtonStyle())
+                    } else {
+                        Button(L10n.tr("action.scan", fallback: "Scan")) {
+                            appState.startLargeFileScan()
+                        }
+                        .buttonStyle(SecondaryActionButtonStyle())
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 10)
+
+                Divider()
+
+                if appState.largeFiles.isEmpty {
+                    Text(appState.isScanningLargeFiles
+                         ? L10n.tr("cleaner.scanning", fallback: "Scanning...")
+                         : L10n.tr("storage.no_large_files", fallback: "No matching files found."))
+                        .font(.system(size: 12))
+                        .foregroundColor(DesignColors.tertiaryText)
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 10)
+                } else {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(appState.largeFiles.enumerated()), id: \.element.id) { idx, file in
+                            HStack(spacing: 10) {
+                                Text(file.name)
+                                    .font(.system(size: 12, design: .monospaced))
+                                    .foregroundColor(DesignColors.primaryText)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                    .help(file.url.path)
+                                Spacer(minLength: 8)
+                                Text(ByteFormatter.formatDisk(file.sizeBytes))
+                                    .font(.system(size: 12, design: .monospaced))
+                                    .monospacedDigit()
+                                    .foregroundColor(DesignColors.primaryText)
+                                Button(L10n.tr("action.reveal_in_finder", fallback: "Reveal")) {
+                                    NSWorkspace.shared.activateFileViewerSelecting([file.url])
+                                }
+                                .buttonStyle(.plain)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundColor(DesignColors.secondaryText)
+                                Button(L10n.tr("action.move_to_trash", fallback: "Move to Trash")) {
+                                    pendingTrashFile = file
+                                }
+                                .buttonStyle(.plain)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundColor(Color.red)
+                            }
+                            .frame(minHeight: 28)
+                            .padding(.horizontal, 12)
+                            if idx < appState.largeFiles.count - 1 { Divider() }
+                        }
+                    }
+                    .padding(.bottom, 4)
+                }
+            }
+            .background(DesignColors.surfaceBackground)
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(DesignColors.separator, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+
+    private func pickLargeFileFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        if panel.runModal() == .OK, let url = panel.url {
+            appState.largeFileTargetDirectory = url
         }
     }
 
