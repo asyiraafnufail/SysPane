@@ -578,6 +578,33 @@ do {
             && !diagText.lowercased().contains("serial")
             && !diagText.lowercased().contains("uuid")
     )
+
+    // 14. PermissionsChecker mock FDA & CacheCleanerService scan cancellation
+    let fdaHome = tempRoot.appendingPathComponent("fda_home", isDirectory: true)
+    let fdaSafari = fdaHome.appendingPathComponent("Library/Safari", isDirectory: true)
+    try fm.createDirectory(at: fdaSafari, withIntermediateDirectories: true)
+    check(
+        "PermissionsChecker detects readable folder as active",
+        PermissionsChecker.checkFullDiskAccess(homeDirectory: fdaHome, fileManager: fm) == .active
+    )
+    if geteuid() != 0 {
+        chmod(fdaSafari.path, 0o000)
+        check(
+            "PermissionsChecker detects unreadable folder as limited",
+            PermissionsChecker.checkFullDiskAccess(homeDirectory: fdaHome, fileManager: fm) == .limited
+        )
+        chmod(fdaSafari.path, 0o700)
+    }
+
+    let cancelEntry = CacheEntry(id: "cancel:1", name: "Temp", path: p3Logs, tier: .tier1Safe, status: .ready)
+    let cancelRes = try runAsync {
+        let task = Task {
+            await CacheCleanerService.scan(entries: [cancelEntry])
+        }
+        task.cancel()
+        return await task.value
+    }
+    check("CacheCleanerService scan handles Task cancellation cleanly", cancelRes.count == 1)
 } catch {
     failed += 1
     print("[FAIL] Unexpected error: \(error)")

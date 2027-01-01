@@ -192,3 +192,65 @@
 "safety.reject.protected_path" = "Path cloud, audio/DAW, dan Boot Camp dilindungi permanen.";
 "safety.reject.custom_exclusion" = "Path termasuk dalam daftar Pengecualian Kustom.";
 "safety.reject.cloud_placeholder" = "Item placeholder cloud atau dataless tidak dapat dipindahkan ke Trash.";
+
+/* Banner & Cleaner UX */
+"banner.disk_error" = "Tidak dapat membaca metadata disk boot. Sebagian detail penyimpanan mungkin tidak lengkap.";
+"cleaner.scanning" = "Memindai...";
+"cleaner.select_all_safe" = "Pilih Semua Aman";
+"cleaner.clear_selection" = "Bersihkan Pilihan";
+"cleaner.skip_protected" = "Entri terlindungi tidak dapat dipindahkan ke Trash.";
+"cleaner.skip_running_format" = "Dikunci karena %@ sedang berjalan.";
+
+/* Cache Catalog */
+"catalog.user_logs" = "Log Pengguna";
+"catalog.xcode_derived_data" = "Xcode DerivedData";
+"catalog.cargo_cache" = "Cache Cargo Registry";
+"catalog.npm_cache" = "Cache npm";
+"catalog.safari_cache" = "Cache Safari";
+"catalog.chrome_cache" = "Cache Chrome";
+"catalog.brave_cache" = "Cache Brave";
+"catalog.edge_cache" = "Cache Edge";
+"catalog.firefox_cache" = "Cache Firefox";
+"catalog.arc_cache" = "Cache Arc";
+"catalog.pub_cache" = "Dart / Flutter pub-cache";
+"catalog.gradle_caches" = "Cache Gradle";
+"catalog.coresimulator_caches" = "Cache CoreSimulator";
+"catalog.homebrew_cache" = "Cache Homebrew";
+"catalog.cocoapods_cache" = "Cache CocoaPods";
+"catalog.yarn_cache" = "Cache Yarn";
+"catalog.pnpm_cache" = "Cache pnpm";
+"catalog.pnpm_store" = "Store pnpm";
+"catalog.pip_cache" = "Cache pip";
+"catalog.uv_cache" = "Cache uv";
+"catalog.pioneer_dj" = "Library Pioneer DJ";
+"catalog.audio_music_apps" = "Logic / Audio Music Apps";
+"catalog.fl_studio_projects" = "Proyek FL Studio";
+"catalog.fl_studio_support" = "Data Dukungan FL Studio";
+"catalog.icloud_drive" = "iCloud Drive";
+"catalog.cloud_storage" = "CloudStorage";
+"catalog.dropbox" = "Dropbox";
+"catalog.onedrive" = "OneDrive";
+"catalog.google_drive" = "Google Drive";
+"catalog.bootcamp_format" = "Boot Camp (%@)";
+
+/* Cache Catalog Impact Notes */
+"catalog.note.safari" = "Halaman web dan media mungkin dimuat sedikit lebih lambat sekali.";
+"catalog.note.browser" = "Aset web cache akan diunduh ulang saat Anda menjelajah.";
+"catalog.note.pub_cache" = "Paket akan diunduh ulang pada build berikutnya.";
+"catalog.note.gradle" = "Dependensi akan diunduh ulang pada build Gradle berikutnya.";
+"catalog.note.coresimulator" = "Cache runtime simulator akan dibangun ulang saat dibutuhkan.";
+"catalog.note.homebrew" = "Bottle formula akan diunduh ulang jika diinstal ulang.";
+"catalog.note.cocoapods" = "Pod akan diunduh ulang pada pod install berikutnya.";
+"catalog.note.yarn" = "Paket akan diunduh ulang pada instalasi berikutnya.";
+"catalog.note.pnpm" = "Paket akan diunduh ulang pada instalasi berikutnya.";
+"catalog.note.pnpm_store" = "Paket store akan diunduh ulang pada instalasi berikutnya.";
+"catalog.note.pip" = "Wheel Python akan diunduh ulang pada instalasi berikutnya.";
+"catalog.note.uv" = "Paket Python akan diunduh ulang pada instalasi berikutnya.";
+"catalog.note.audio_dj" = "Database audio/DJ yang dilindungi.";
+"catalog.note.daw_presets" = "Preset dan sampel DAW yang dilindungi.";
+"catalog.note.daw_projects" = "Proyek dan data pengguna DAW yang dilindungi.";
+"catalog.note.daw_support" = "Plugin dan data dukungan DAW yang dilindungi.";
+"catalog.note.cloud_sync" = "Folder sinkronisasi cloud yang dilindungi.";
+"catalog.note.cloud_mount" = "Mount penyedia cloud yang dilindungi.";
+"catalog.note.bootcamp" = "Partisi Windows yang dilindungi (baca saja).";
+"catalog.note.custom_exclusion" = "Pengecualian kustom yang diatur pengguna.";

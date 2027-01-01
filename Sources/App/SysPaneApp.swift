@@ -67,6 +67,12 @@ struct SysPaneApp: App {
         }
         .defaultSize(width: 920, height: 620)
         .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("\(L10n.tr("nav.settings", fallback: "Settings"))...") {
+                    appState.showSettingsSheet = true
+                }
+                .keyboardShortcut(",", modifiers: [.command])
+            }
             CommandMenu(L10n.tr("menu.navigate", fallback: "Navigate")) {
                 ForEach(NavigationTab.allCases) { tab in
                     Button(tab.title) {

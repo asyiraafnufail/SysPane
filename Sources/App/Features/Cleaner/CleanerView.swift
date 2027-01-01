@@ -47,6 +47,9 @@ struct CleanerView: View {
                             appState.cancelScan()
                         }
                         .buttonStyle(PrimaryActionButtonStyle())
+                        Text(L10n.tr("cleaner.scanning", fallback: "Scanning..."))
+                            .font(.system(size: 12, weight: .regular, design: .monospaced))
+                            .foregroundColor(DesignColors.secondaryText)
                     } else {
                         Button(L10n.tr("action.scan", fallback: "Scan")) {
                             appState.startScan()
@@ -80,7 +83,8 @@ struct CleanerView: View {
                     title: L10n.tr("cleaner.tier1_title", fallback: "Tier 1 — Safe"),
                     entries: tier1Entries,
                     isExpanded: $tier1Expanded,
-                    isProtected: false
+                    isProtected: false,
+                    showSafeSelectActions: true
                 )
 
                 // Tier 2 — Re-downloadable
@@ -88,7 +92,8 @@ struct CleanerView: View {
                     title: L10n.tr("cleaner.tier2_title", fallback: "Tier 2 — Re-downloadable"),
                     entries: tier2Entries,
                     isExpanded: $tier2Expanded,
-                    isProtected: false
+                    isProtected: false,
+                    showSafeSelectActions: false
                 )
 
                 // Tier 3 — Protected
@@ -96,7 +101,8 @@ struct CleanerView: View {
                     title: L10n.tr("cleaner.tier3_title", fallback: "Tier 3 — Protected"),
                     entries: tier3Entries,
                     isExpanded: $tier3Expanded,
-                    isProtected: true
+                    isProtected: true,
+                    showSafeSelectActions: false
                 )
 
                 // Bottom links
@@ -238,12 +244,29 @@ struct CleanerView: View {
         title: String,
         entries: [CacheEntry],
         isExpanded: Binding<Bool>,
-        isProtected: Bool
+        isProtected: Bool,
+        showSafeSelectActions: Bool
     ) -> some View {
         let totalBytes = entries.reduce(Int64(0)) { $0 + $1.sizeBytes }
+        let hasSelectable = entries.contains(where: \.isSelectable)
+        let allSelected = hasSelectable && entries.filter(\.isSelectable).allSatisfy { appState.selectedCacheIDs.contains($0.id) }
         return VStack(alignment: .leading, spacing: 8) {
             SectionHeader(title) {
                 HStack(spacing: 10) {
+                    if showSafeSelectActions && hasSelectable {
+                        Button(allSelected
+                               ? L10n.tr("cleaner.clear_selection", fallback: "Clear")
+                               : L10n.tr("cleaner.select_all_safe", fallback: "Select All Safe")) {
+                            if allSelected {
+                                appState.clearSafeSelection()
+                            } else {
+                                appState.selectAllSafeCaches()
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(DesignColors.primaryText)
+                    }
                     if !isProtected && totalBytes > 0 {
                         Text(ByteFormatter.formatDisk(totalBytes))
                             .font(.system(size: 11, design: .monospaced))
@@ -353,6 +376,15 @@ private struct CacheEntryRow: View {
             }
 
             Spacer(minLength: 12)
+
+            if FileManager.default.fileExists(atPath: entry.path.path) && entry.path.path.hasPrefix("/") && !entry.path.path.hasPrefix("/dev/") {
+                Button(L10n.tr("action.reveal_in_finder", fallback: "Reveal")) {
+                    NSWorkspace.shared.activateFileViewerSelecting([entry.path])
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 11, weight: .regular))
+                .foregroundColor(DesignColors.tertiaryText)
+            }
 
             trailingLabel
         }

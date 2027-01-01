@@ -44,4 +44,38 @@ final class Phase4UtilitiesTests: XCTestCase {
         XCTAssertFalse(text.lowercased().contains("serial"))
         XCTAssertFalse(text.lowercased().contains("uuid"))
     }
+
+    func testPermissionsCheckerMockReadableAndUnreadable() throws {
+        let fm = FileManager.default
+        let tempHome = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("SysPaneFDATest-\(UUID().uuidString)", isDirectory: true)
+        let safariDir = tempHome.appendingPathComponent("Library/Safari", isDirectory: true)
+        try fm.createDirectory(at: safariDir, withIntermediateDirectories: true)
+        defer {
+            chmod(safariDir.path, 0o700)
+            try? fm.removeItem(at: tempHome)
+        }
+
+        XCTAssertEqual(PermissionsChecker.checkFullDiskAccess(homeDirectory: tempHome, fileManager: fm), .active)
+
+        if geteuid() != 0 {
+            chmod(safariDir.path, 0o000)
+            XCTAssertEqual(PermissionsChecker.checkFullDiskAccess(homeDirectory: tempHome, fileManager: fm), .limited)
+        }
+    }
+
+    func testScanCancellationReturnsCleanly() async {
+        let tempDir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("SysPaneCancelTest-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let entry = CacheEntry(id: "cancel:1", name: "Temp", path: tempDir, tier: .tier1Safe, status: .ready)
+        let task = Task {
+            await CacheCleanerService.scan(entries: [entry])
+        }
+        task.cancel()
+        let result = await task.value
+        XCTAssertEqual(result.count, 1)
+    }
 }

@@ -258,6 +258,23 @@ final class AppState: ObservableObject {
 
     // MARK: Cleaner Actions
 
+    var hasDiskAccessError: Bool {
+        guard let s = storage else { return false }
+        return s.apfs.totalBytes <= 0 || s.apfs.bootDiskIdentifier == "unknown"
+    }
+
+    func selectAllSafeCaches() {
+        for entry in cacheEntries where entry.tier == .tier1Safe && entry.isSelectable {
+            selectedCacheIDs.insert(entry.id)
+        }
+    }
+
+    func clearSafeSelection() {
+        for entry in cacheEntries where entry.tier == .tier1Safe {
+            selectedCacheIDs.remove(entry.id)
+        }
+    }
+
     var cleanerSelectionSummary: CleanerSelectionSummary {
         var entries: [CacheEntry] = []
         var bytes: Int64 = 0

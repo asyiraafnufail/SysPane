@@ -192,3 +192,65 @@
 "safety.reject.protected_path" = "Cloud, audio/DAW, and Boot Camp paths are permanently protected.";
 "safety.reject.custom_exclusion" = "Path is excluded by your Custom Exclusions list.";
 "safety.reject.cloud_placeholder" = "Cloud placeholder or dataless item cannot be moved to Trash.";
+
+/* Banner & Cleaner UX */
+"banner.disk_error" = "Unable to read boot disk metadata. Some storage details may be incomplete.";
+"cleaner.scanning" = "Scanning...";
+"cleaner.select_all_safe" = "Select All Safe";
+"cleaner.clear_selection" = "Clear";
+"cleaner.skip_protected" = "Protected entry cannot be moved to Trash.";
+"cleaner.skip_running_format" = "Locked because %@ is currently running.";
+
+/* Cache Catalog */
+"catalog.user_logs" = "User Logs";
+"catalog.xcode_derived_data" = "Xcode DerivedData";
+"catalog.cargo_cache" = "Cargo Registry Cache";
+"catalog.npm_cache" = "npm Cache";
+"catalog.safari_cache" = "Safari Cache";
+"catalog.chrome_cache" = "Chrome Cache";
+"catalog.brave_cache" = "Brave Cache";
+"catalog.edge_cache" = "Edge Cache";
+"catalog.firefox_cache" = "Firefox Cache";
+"catalog.arc_cache" = "Arc Cache";
+"catalog.pub_cache" = "Dart / Flutter pub-cache";
+"catalog.gradle_caches" = "Gradle Caches";
+"catalog.coresimulator_caches" = "CoreSimulator Caches";
+"catalog.homebrew_cache" = "Homebrew Cache";
+"catalog.cocoapods_cache" = "CocoaPods Cache";
+"catalog.yarn_cache" = "Yarn Cache";
+"catalog.pnpm_cache" = "pnpm Cache";
+"catalog.pnpm_store" = "pnpm Store";
+"catalog.pip_cache" = "pip Cache";
+"catalog.uv_cache" = "uv Cache";
+"catalog.pioneer_dj" = "Pioneer DJ Library";
+"catalog.audio_music_apps" = "Logic / Audio Music Apps";
+"catalog.fl_studio_projects" = "FL Studio Projects";
+"catalog.fl_studio_support" = "FL Studio Support Data";
+"catalog.icloud_drive" = "iCloud Drive";
+"catalog.cloud_storage" = "CloudStorage";
+"catalog.dropbox" = "Dropbox";
+"catalog.onedrive" = "OneDrive";
+"catalog.google_drive" = "Google Drive";
+"catalog.bootcamp_format" = "Boot Camp (%@)";
+
+/* Cache Catalog Impact Notes */
+"catalog.note.safari" = "Web pages and media may reload slower once.";
+"catalog.note.browser" = "Cached web assets will be re-downloaded as you browse.";
+"catalog.note.pub_cache" = "Packages will be downloaded again on the next build.";
+"catalog.note.gradle" = "Dependencies will be downloaded again on the next Gradle build.";
+"catalog.note.coresimulator" = "Simulator runtime caches will rebuild on demand.";
+"catalog.note.homebrew" = "Downloaded formulae bottles will be re-fetched if reinstalled.";
+"catalog.note.cocoapods" = "Pods will be downloaded again on the next pod install.";
+"catalog.note.yarn" = "Packages will be re-downloaded on the next install.";
+"catalog.note.pnpm" = "Packages will be re-downloaded on the next install.";
+"catalog.note.pnpm_store" = "Store packages will be re-fetched on the next install.";
+"catalog.note.pip" = "Python wheels will be re-downloaded on the next install.";
+"catalog.note.uv" = "Python packages will be re-downloaded on the next install.";
+"catalog.note.audio_dj" = "Protected audio/DJ database.";
+"catalog.note.daw_presets" = "Protected DAW presets and samples.";
+"catalog.note.daw_projects" = "Protected DAW projects and user data.";
+"catalog.note.daw_support" = "Protected DAW plugins and support data.";
+"catalog.note.cloud_sync" = "Protected cloud sync folder.";
+"catalog.note.cloud_mount" = "Protected cloud provider mount.";
+"catalog.note.bootcamp" = "Protected Windows partition (read-only).";
+"catalog.note.custom_exclusion" = "Custom exclusion configured by user.";

@@ -60,13 +60,22 @@ struct MainWindowView: View {
             .background(DesignColors.windowBackground)
         } detail: {
             VStack(spacing: 0) {
-                if appState.isTranslocated || (appState.selectedTab == .cleaner && appState.fdaStatus == .limited) {
+                if appState.isTranslocated || appState.hasDiskAccessError || (appState.selectedTab == .cleaner && appState.fdaStatus == .limited) {
                     VStack(spacing: 8) {
                         if appState.isTranslocated {
                             InlineBanner(
                                 message: L10n.tr("banner.translocation", fallback: "SysPane is running from a translocated path. Move it to /Applications for normal operation."),
                                 tone: .warning
                             )
+                        }
+                        if appState.hasDiskAccessError {
+                            InlineBanner(
+                                message: L10n.tr("banner.disk_error", fallback: "Unable to read boot disk metadata. Some storage details may be incomplete."),
+                                tone: .critical,
+                                actionTitle: L10n.tr("action.refresh", fallback: "Refresh")
+                            ) {
+                                appState.refreshAll()
+                            }
                         }
                         if appState.selectedTab == .cleaner && appState.fdaStatus == .limited {
                             InlineBanner(

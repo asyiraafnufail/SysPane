@@ -16,25 +16,25 @@ public enum SafetyRejectionReason: Equatable, Sendable, CustomStringConvertible 
     public var description: String {
         switch self {
         case .invalidFileURL:
-            return "Target is not a valid local file URL."
+            return L10n.tr("safety.reject.invalid_url", fallback: "Target is not a valid local file URL.")
         case .emptyPath:
-            return "Target path is empty."
+            return L10n.tr("safety.reject.empty_path", fallback: "Target path is empty.")
         case .outsideHomeDirectory(let path):
-            return "Target path is outside home directory: \(path)"
+            return "\(L10n.tr("safety.reject.outside_home", fallback: "Target path is outside your home directory.")) (\(path))"
         case .isHomeDirectoryItself:
-            return "Home directory itself cannot be moved to Trash."
+            return L10n.tr("safety.reject.is_home_directory", fallback: "Home directory itself cannot be moved to Trash.")
         case .symlinkEscapesHome(let linkPath, let targetPath):
-            return "Symlink escapes home or points to protected path: \(linkPath) -> \(targetPath)"
+            return "\(L10n.tr("safety.reject.symlink_escape", fallback: "Symlink resolves outside your home directory or into a protected location.")) (\(linkPath) -> \(targetPath))"
         case .systemOrVolumePath(let path):
-            return "System or external volume path is permanently blocked: \(path)"
+            return "\(L10n.tr("safety.reject.system_path", fallback: "System and external volume paths are permanently protected.")) (\(path))"
         case .protectedPath(let path):
-            return "Protected cloud/audio/DAW path is permanently blocked: \(path)"
+            return "\(L10n.tr("safety.reject.protected_path", fallback: "Cloud, audio/DAW, and Boot Camp paths are permanently protected.")) (\(path))"
         case .customExclusion(let path):
-            return "Path matches Custom Exclusions: \(path)"
+            return "\(L10n.tr("safety.reject.custom_exclusion", fallback: "Path is excluded by your Custom Exclusions list.")) (\(path))"
         case .cloudPlaceholder(let path):
-            return "Ubiquitous/cloud placeholder cannot be moved to Trash: \(path)"
+            return "\(L10n.tr("safety.reject.cloud_placeholder", fallback: "Cloud placeholder or dataless item cannot be moved to Trash.")) (\(path))"
         case .datalessItem(let path):
-            return "Dataless file cannot be moved to Trash: \(path)"
+            return "\(L10n.tr("safety.reject.cloud_placeholder", fallback: "Cloud placeholder or dataless item cannot be moved to Trash.")) (\(path))"
         }
     }
 }

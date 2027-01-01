@@ -120,7 +120,7 @@ public enum CacheCleanerService {
                 skipped.append(TrashSkipDetail(
                     id: "protected:\(entry.path.path)",
                     path: entry.path.path,
-                    reason: "Protected entry cannot be moved to Trash."
+                    reason: L10n.tr("cleaner.skip_protected", fallback: "Protected entry cannot be moved to Trash.")
                 ))
                 continue
             }
@@ -129,7 +129,7 @@ public enum CacheCleanerService {
                 skipped.append(TrashSkipDetail(
                     id: "running:\(entry.path.path)",
                     path: entry.path.path,
-                    reason: "Locked because \(appName) is currently running."
+                    reason: L10n.fmt("cleaner.skip_running_format", fallback: "Locked because %@ is currently running.", appName)
                 ))
                 continue
             }
