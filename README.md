@@ -29,6 +29,9 @@
   <sub>Captured live on MacBook Pro 13-inch 2019 (A1989, Intel T2, macOS 13.7.8 Ventura) — adaptive Light and Dark Mode.</sub>
 </p>
 
+> [!NOTE]
+> **Testing Status:** SysPane is built as a Universal Binary (`arm64` + `x86_64`), but so far it has only been tested on an **Intel Mac** (`MacBookPro15,2`, macOS 13.7.8 Ventura). Physical **Apple Silicon (`arm64`)** testing is still pending — feedback and bug reports from Apple Silicon users on `v1.0.0-beta.1` are welcome before the stable `v1.0.0` release.
+
 ## Screenshots
 
 | Cleaner | Storage & SSD | System & Startup |
@@ -128,7 +131,7 @@ open build/SysPane.app
 | :--- | :--- | :--- |
 | MacBook Pro 13-inch 2019 (`MacBookPro15,2`, Intel T2, macOS 13.7.8) | Verified | `72/72` `CoreSelfCheck`, Native NVMe SMART (`86%`), Battery, Boot Camp, `AppleSMC` (`CPU` + 2 fans), `1.3 MB` bundle |
 | GitHub Actions `macos-15` Universal CI | Configured | `swift test`, `CoreSelfCheck`, `lipo -info`, `codesign --verify --deep --strict` |
-| Physical Apple Silicon Mac (`arm64`) | Pending | Smoke test scheduled prior to tagging `v1.0.0` |
+| Physical Apple Silicon Mac (`arm64`) | Not yet tested | Currently tested on Intel Mac only; physical Apple Silicon smoke test pending via `v1.0.0-beta.1` before stable `v1.0.0` |
 
 ## Documentation & License
 
