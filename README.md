@@ -6,20 +6,20 @@ No telemetry. No subscriptions. No background daemons. No permanent `rm -rf` del
 
 ## Features
 
-- **Overview** — At-a-glance flat metrics for SSD Free (APFS *available for important usage* + purgeable), SSD Health / SMART status, Battery Health & Cycle Count (or desktop-safe state), RAM & Swap, Thermal State, Spotlight Indexing, Boot Volume, and Architecture.
+- **Overview** — At-a-glance flat metrics for SSD Free (APFS *available for important usage* + purgeable), SSD Health / SMART status, Battery Health & Cycle Count (or desktop-safe state), RAM & Swap, Thermal State, Spotlight Indexing, Boot Volume, Architecture, plus read-only CPU Temperature & Fan RPM (`AppleSMC`).
 - **Cleaner** — Whitelist-based, 3-tier cache inspection:
-  - **Tier 1 (Safe):** Logs, Xcode DerivedData, Cargo/npm caches, and inactive app subfolders inside `~/Library/Caches` (running apps are locked).
+  - **Tier 1 (Safe):** Logs, Xcode DerivedData, Cargo/npm caches, and inactive app subfolders inside `~/Library/Caches` (running apps are locked), with one-click `Select All Safe` and `Reveal`.
   - **Tier 2 (Re-downloadable):** Browser and developer caches (Safari, Chrome, Brave, Edge, Firefox, Arc, pub-cache, Gradle, CoreSimulator, Homebrew, CocoaPods, Yarn, pnpm, pip, uv) with one-line impact notes.
   - **Tier 3 (Protected):** Permanently locked cloud sync folders, audio/DJ/DAW libraries, Boot Camp partitions, and user-defined Custom Exclusions.
-  - Moves verified children strictly via macOS Trash (`FileManager.trashItem`) and records each session in a rotated local JSONL audit log.
-- **Storage & SSD** — APFS volume bar (Used / Purgeable / Free), dynamic physical boot disk resolution via `APFSPhysicalStores`, 3-layer SMART detection without requiring Homebrew (native `CSmartBridge` via `NVMeSMARTLib` -> optional user-installed `smartctl` -> OS `diskutil`), read-only APFS local snapshots, and read-only Boot Camp partition display when present.
-- **Battery** — Direct IOKit `AppleSmartBattery` inspection (Health %, Cycle Count, mAh max/design, Voltage, Amperage, Power Draw, Adapter Watts, Time Estimate, Temperature in deci-Kelvin conversion) with graceful empty state on desktop Macs.
-- **System & Startup** — Dynamic `host_page_size` RAM breakdown (GiB) + Swap, read-only LaunchAgents/LaunchDaemons inspector (`Reveal` / `Inspect` plist), on-demand `Flush DNS Cache` (admin prompt only when clicked), `Restart Finder`, redacted `Copy Diagnostic Info`, and manual `Check for Updates`.
+  - Moves verified children strictly via macOS Trash (`FileManager.trashItem`), records each session in a rotated local JSONL audit log, and includes an in-app **View History** audit log viewer.
+- **Storage & SSD** — APFS volume bar (Used / Purgeable / Free), dynamic physical boot disk resolution via `APFSPhysicalStores`, 3-layer SMART detection without requiring Homebrew (native `CSmartBridge` via `NVMeSMARTLib` -> optional user-installed `smartctl` -> OS `diskutil`), daily local SSD **Health History** trend, a **Large & Old Files** finder (`> 100 MB`, `> 500 MB`, `> 1 GB`, `Older than 6 mo`, with `Reveal` and safe Trash), read-only APFS local snapshots, and read-only Boot Camp partition display when present.
+- **Battery** — Direct IOKit `AppleSmartBattery` inspection (Health %, Cycle Count, mAh max/design, Voltage, Amperage, Power Draw, Adapter Watts, Time Estimate, Temperature in deci-Kelvin conversion), daily local **Health History** trend (no background daemon), and graceful empty state on desktop Macs.
+- **System & Startup** — Dynamic `host_page_size` RAM breakdown (GiB) + Swap, read-only `AppleSMC` **Thermal & Fans** section, read-only LaunchAgents/LaunchDaemons inspector with search & scope filter (`All` / `User` / `System` / `Daemon`) + `Reveal` / `Inspect` plist, on-demand `Flush DNS Cache` (admin prompt only when clicked), `Restart Finder`, redacted `Copy Diagnostic Info`, **Export Report...** (`.md`/`.txt`), and manual `Check for Updates`.
 
 ## Design & Compatibility
 
 - Minimum OS: **macOS 13.0 Ventura** (no macOS 14+ APIs).
-- Adaptive native Light/Dark Mode, high-contrast monochrome UI, `SF Pro` + `SF Mono` / `.monospacedDigit()`, keyboard navigation (`Cmd+1`–`Cmd+5`, `Cmd+R`).
+- Adaptive native Light/Dark Mode, high-contrast monochrome UI, `SF Pro` + `SF Mono` / `.monospacedDigit()`, keyboard navigation (`Cmd+1`–`Cmd+5`, `Cmd+R`, `Cmd+,`).
 - Consistent units: base-10 (`.file`) for disk/SSD/cache/snapshots; base-2 (`.memory` / `GiB`) for RAM & Swap.
 - Localized in **English** (`en`) and **Indonesian** (`id`).
 

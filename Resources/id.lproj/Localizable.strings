@@ -255,7 +255,7 @@
 "catalog.note.bootcamp" = "Partisi Windows yang dilindungi (baca saja).";
 "catalog.note.custom_exclusion" = "Pengecualian kustom yang diatur pengguna.";
 
-/* v1.1 Features: Large Files, Health History, Audit Log, Agent Filter, Export, SMC */
+/* Additional v1.0 Features: Large Files, Health History, Audit Log, Agent Filter, Export, SMC */
 "storage.large_files" = "File Besar & Lama";
 "storage.choose_folder" = "Pilih Folder...";
 "storage.preset_100mb" = "> 100 MB";

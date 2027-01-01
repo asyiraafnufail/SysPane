@@ -255,7 +255,7 @@
 "catalog.note.bootcamp" = "Protected Windows partition (read-only).";
 "catalog.note.custom_exclusion" = "Custom exclusion configured by user.";
 
-/* v1.1 Features: Large Files, Health History, Audit Log, Agent Filter, Export, SMC */
+/* Additional v1.0 Features: Large Files, Health History, Audit Log, Agent Filter, Export, SMC */
 "storage.large_files" = "Large & Old Files";
 "storage.choose_folder" = "Choose Folder...";
 "storage.preset_100mb" = "> 100 MB";

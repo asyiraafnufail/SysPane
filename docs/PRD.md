@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD) — SysPane
 
-- **Version:** 1.0 Draft (Public Open-Source Release)
+- **Version:** 1.0 (Public Open-Source Release)
 - **Maintainer:** Asyiraaf Nufail (`rafanuf.cv`)
 - **Platform:** macOS 13.0 (Ventura) or newer — Universal Binary (`arm64` + `x86_64`)
 - **License:** MIT (open-source, zero cost / Rp0 distribution via GitHub Releases)
@@ -27,7 +27,7 @@ SysPane adalah utilitas pembersih cache dan diagnostik perangkat keras native ma
 - Modifikasi NVRAM, parameter kernel, `pmset`, atau penonaktifan SIP/Spotlight secara otomatis.
 - Bundling binary pihak ketiga berlisensi GPLv2 seperti `smartctl` ke dalam `.app`.
 - Background cleaner terjadwal atau auto-empty Trash.
-- Penggantian Macs Fan Control (sensor suhu CPU / RPM kipas via `AppleSMC` ditunda ke v1.1).
+- Penggantian Macs Fan Control / modifikasi kurva kipas (sensor suhu CPU & RPM kipas via `AppleSMC` di v1.0 bersifat **read-only**).
 
 ## 4. Functional Requirements
 
@@ -100,5 +100,5 @@ SysPane adalah utilitas pembersih cache dan diagnostik perangkat keras native ma
 ## 6. Release Milestones
 - **v0.1 (Alpha):** 5 tab inti jalan di CLT lokal (A1989 Ventura), `CoreSelfCheck` lulus, PoC `NVMeSMARTLib` selesai.
 - **v0.5 (Public Beta):** Audit log lokal, App Translocation banner, Copy Diagnostic Info, lokalisasi `en`/`id`, CI GitHub Actions menghasilkan Universal `.dmg` + `SHA256SUMS.txt`, smoke test di Mac Apple Silicon fisik.
-- **v1.0.0 (Stable Public Release):** `README.md` lengkap (screenshot asli + panduan Gatekeeper ad-hoc), `LICENSE`, `PRIVACY.md`, `SECURITY.md`, zero crash di semua skenario fallback.
-- **v1.1+ (Roadmap):** Large & Old Files Finder (read-only), toggle enable/disable khusus `~/Library/LaunchAgents`, sensor SMC (`AppleSMC`) read-only, ekspor laporan `.md`/`.txt`, serta opsi Developer ID Notarization + Sparkle 2 bila sudah memakai Apple Developer Program.
+- **v1.0.0 (Stable Public Release):** 5 tab inti + seluruh fitur tambahan v1.0 (Large & Old Files Finder, ekspor laporan `.md`/`.txt`, riwayat kesehatan baterai/SSD lokal tanpa daemon, filter & pencarian LaunchAgents, viewer Audit Log in-app, serta sensor read-only `AppleSMC`), `README.md` lengkap (screenshot asli + panduan Gatekeeper ad-hoc), `LICENSE`, `PRIVACY.md`, `SECURITY.md`, zero crash di semua skenario fallback.
+- **v1.1+ (Roadmap):** Toggle enable/disable khusus `~/Library/LaunchAgents`, serta opsi Developer ID Notarization + Sparkle 2 bila sudah memakai Apple Developer Program.
