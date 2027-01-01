@@ -1,0 +1,194 @@
+/* SysPane — English (Default) */
+
+/* Navigation & Menu */
+"app.name" = "SysPane";
+"menu.navigate" = "Navigate";
+"nav.overview" = "Overview";
+"nav.cleaner" = "Cleaner";
+"nav.storage" = "Storage & SSD";
+"nav.battery" = "Battery";
+"nav.system" = "System & Startup";
+"nav.settings" = "Settings";
+
+/* Common Actions */
+"action.refresh" = "Refresh";
+"action.scan" = "Scan";
+"action.cancel" = "Cancel";
+"action.move_to_trash" = "Move to Trash";
+"action.manage_exclusions" = "Manage Exclusions";
+"action.open_audit_log" = "Open Audit Log";
+"action.open_settings" = "Open System Settings";
+"action.reveal_in_finder" = "Reveal";
+"action.inspect" = "Inspect";
+"action.copy_diagnostic_info" = "Copy Diagnostic Info";
+"action.check_for_updates" = "Check for Updates";
+"action.done" = "Done";
+"action.close" = "Close";
+"action.remove" = "Remove";
+"action.add_folder" = "Add Folder...";
+"action.exclude" = "Exclude";
+"action.show" = "Show";
+"action.hide" = "Hide";
+"action.open_release_page" = "Open Release Page";
+
+/* Status Labels & Sources */
+"status.fda_active" = "FDA: Active";
+"status.fda_limited" = "FDA: Limited";
+"status.active" = "Active";
+"status.limited" = "Limited";
+"status.verified" = "Verified";
+"status.failing" = "Failing";
+"status.not_supported" = "Not Supported";
+"status.protected" = "Protected";
+"status.running" = "Running";
+"status.nominal" = "Nominal";
+"status.fair" = "Fair";
+"status.serious" = "Serious";
+"status.critical" = "Critical";
+"status.low" = "Low";
+"status.enabled" = "Enabled";
+"status.disabled" = "Disabled";
+"status.indexing" = "Indexing";
+"status.unknown" = "Unknown";
+"status.reading" = "Reading";
+"status.checking" = "Checking...";
+"status.no_battery" = "No internal battery detected";
+"status.charging" = "Charging";
+"status.discharging" = "Discharging";
+"status.ac_connected" = "AC Connected";
+"status.full" = "Full";
+"status.na" = "N/A";
+"status.read_only" = "Read-only";
+"source.native_nvme" = "Native NVMe";
+"source.smartctl" = "smartctl";
+"source.diskutil" = "OS Diskutil";
+"source.unavailable" = "Unavailable";
+
+/* Banners */
+"banner.translocation" = "SysPane is running from a translocated path. Move it to /Applications for normal operation.";
+"banner.fda_limited" = "Full Disk Access is limited. Some browser and system cache folders cannot be scanned.";
+
+/* Overview */
+"overview.ssd_free" = "SSD FREE";
+"overview.ssd_health" = "SSD HEALTH";
+"overview.battery" = "BATTERY";
+"overview.ram_swap" = "RAM & SWAP";
+"overview.system_state" = "System State";
+"overview.thermal_state" = "Thermal State";
+"overview.spotlight_indexing" = "Spotlight Indexing";
+"overview.boot_volume" = "Boot Volume";
+"overview.architecture" = "Architecture";
+"overview.purgeable_format" = "Purgeable: %@";
+"overview.reading_volume" = "Reading volume...";
+"overview.written_source_format" = "Written: %.1f TB · %@";
+"overview.source_format" = "Source: %@";
+"overview.checking_smart" = "Checking SMART status...";
+"overview.cycles_format" = "Cycles: %d · %@";
+"overview.swap_used_format" = "Swap Used: %@";
+
+/* Cleaner */
+"cleaner.selected_format" = "Selected: %@ · %d items";
+"cleaner.tier1_title" = "Tier 1 — Safe";
+"cleaner.tier2_title" = "Tier 2 — Re-downloadable";
+"cleaner.tier3_title" = "Tier 3 — Protected";
+"cleaner.alert_title" = "Move Selected Items to Trash?";
+"cleaner.alert_message_format" = "%d items (%@) will be moved to Trash. Protected paths and running apps remain locked.";
+"cleaner.report_format" = "Moved %d items (%@) to Trash · %d skipped";
+"cleaner.show_skipped" = "Show Skipped";
+"cleaner.hide_details" = "Hide Details";
+"cleaner.more_skipped_format" = "...and %d more (see Audit Log).";
+"cleaner.no_directories" = "No directories detected.";
+"cleaner.fda_required" = "FDA Required";
+
+/* Storage & SSD */
+"storage.apfs_volume" = "APFS Volume";
+"storage.used" = "Used";
+"storage.purgeable" = "Purgeable";
+"storage.free" = "Free";
+"storage.total_capacity" = "Total Capacity";
+"storage.available_important" = "Available (Important)";
+"storage.free_standard" = "Free (Standard)";
+"storage.boot_disk" = "Boot Disk";
+"storage.smart_health" = "SMART Health";
+"storage.health" = "Health";
+"storage.available_spare" = "Available Spare";
+"storage.data_written" = "Data Written";
+"storage.temperature" = "Temperature";
+"storage.power_on_hours" = "Power-On Hours";
+"storage.media_errors" = "Media Errors";
+"storage.os_smart_status" = "OS SMART Status";
+"storage.local_snapshots" = "APFS Local Snapshots";
+"storage.no_snapshots" = "No local snapshots found";
+"storage.snapshot" = "Snapshot";
+"storage.boot_camp_partition" = "Boot Camp Partition";
+"storage.bootcamp_free_format" = "%@ free / %@";
+
+/* Battery */
+"battery.health" = "HEALTH";
+"battery.cycle_count" = "CYCLE COUNT";
+"battery.state" = "STATE";
+"battery.specifications" = "Specifications";
+"battery.max_design" = "Current Max / Design";
+"battery.current_charge" = "Current Charge";
+"battery.voltage" = "Voltage";
+"battery.amperage" = "Amperage";
+"battery.power_draw" = "Power Draw";
+"battery.adapter_rated" = "Adapter Rated";
+"battery.time_estimate" = "Time Estimate";
+"battery.temperature" = "Temperature";
+"battery.not_connected" = "Not connected";
+"battery.desktop_description" = "This Mac appears to be powered directly by AC without an internal battery pack.";
+
+/* System & Startup */
+"system.memory_swap" = "Memory & Swap";
+"system.page_size_format" = "Page Size: %llu B";
+"system.active" = "Active";
+"system.wired" = "Wired";
+"system.compressed" = "Compressed";
+"system.free" = "Free";
+"system.swap_used" = "Swap Used";
+"system.launch_agents" = "LaunchAgents & Daemons";
+"system.read_only_count_format" = "Read-only · %d";
+"system.no_plists" = "No third-party plists found";
+"system.scope_user" = "User";
+"system.scope_system" = "System";
+"system.scope_daemon" = "Daemon";
+"system.state_loaded" = "Loaded";
+"system.state_idle" = "Idle";
+"system.quick_actions" = "Quick Actions & Support";
+"system.flush_dns" = "Flush DNS Cache";
+"system.restart_finder" = "Restart Finder";
+"system.flush_dns_note" = "Flush DNS Cache requires administrator password when clicked.";
+"system.plist_read_error" = "Unable to read plist contents.";
+
+/* Settings */
+"settings.custom_exclusions" = "Custom Exclusions";
+"settings.no_exclusions" = "No custom exclusions configured.";
+"settings.permissions_privacy" = "Permissions & Privacy";
+"settings.full_disk_access" = "Full Disk Access";
+"settings.local_audit_log" = "Local Audit Log";
+"settings.privacy_note" = "SysPane runs locally with zero telemetry and no background agents. The only network request occurs when you manually click Check for Updates.";
+
+/* Feedback & Updates */
+"feedback.dns_flushed" = "DNS cache flushed.";
+"feedback.dns_failed_format" = "DNS flush cancelled or failed: %@";
+"feedback.finder_restarted" = "Finder restarted.";
+"feedback.finder_failed" = "Failed to restart Finder.";
+"feedback.diagnostic_copied" = "Diagnostic summary copied to clipboard.";
+"feedback.exclusion_save_failed_format" = "Failed to save exclusion: %@";
+"feedback.exclusion_remove_failed_format" = "Failed to remove exclusion: %@";
+"update.checking" = "Checking...";
+"update.up_to_date_format" = "Up to date (v%@).";
+"update.available_format" = "Update available: %@";
+"update.failed_format" = "Update check failed: %@";
+
+/* Safety Rejections */
+"safety.reject.invalid_url" = "Target is not a valid local file URL.";
+"safety.reject.empty_path" = "Target path is empty.";
+"safety.reject.outside_home" = "Target path is outside your home directory.";
+"safety.reject.is_home_directory" = "Home directory itself cannot be moved to Trash.";
+"safety.reject.symlink_escape" = "Symlink resolves outside your home directory or into a protected location.";
+"safety.reject.system_path" = "System and external volume paths are permanently protected.";
+"safety.reject.protected_path" = "Cloud, audio/DAW, and Boot Camp paths are permanently protected.";
+"safety.reject.custom_exclusion" = "Path is excluded by your Custom Exclusions list.";
+"safety.reject.cloud_placeholder" = "Cloud placeholder or dataless item cannot be moved to Trash.";

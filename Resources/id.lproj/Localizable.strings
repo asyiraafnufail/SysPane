@@ -1,0 +1,194 @@
+/* SysPane — Bahasa Indonesia */
+
+/* Navigation & Menu */
+"app.name" = "SysPane";
+"menu.navigate" = "Navigasi";
+"nav.overview" = "Ringkasan";
+"nav.cleaner" = "Pembersih";
+"nav.storage" = "Penyimpanan & SSD";
+"nav.battery" = "Baterai";
+"nav.system" = "Sistem & Startup";
+"nav.settings" = "Pengaturan";
+
+/* Common Actions */
+"action.refresh" = "Muat Ulang";
+"action.scan" = "Pindai";
+"action.cancel" = "Batal";
+"action.move_to_trash" = "Pindahkan ke Trash";
+"action.manage_exclusions" = "Kelola Pengecualian";
+"action.open_audit_log" = "Buka Log Audit";
+"action.open_settings" = "Buka Pengaturan Sistem";
+"action.reveal_in_finder" = "Tampilkan";
+"action.inspect" = "Inspeksi";
+"action.copy_diagnostic_info" = "Salin Info Diagnostik";
+"action.check_for_updates" = "Periksa Pembaruan";
+"action.done" = "Selesai";
+"action.close" = "Tutup";
+"action.remove" = "Hapus";
+"action.add_folder" = "Tambah Folder...";
+"action.exclude" = "Kecualikan";
+"action.show" = "Tampilkan";
+"action.hide" = "Sembunyikan";
+"action.open_release_page" = "Buka Halaman Rilis";
+
+/* Status Labels & Sources */
+"status.fda_active" = "FDA: Aktif";
+"status.fda_limited" = "FDA: Terbatas";
+"status.active" = "Aktif";
+"status.limited" = "Terbatas";
+"status.verified" = "Terverifikasi";
+"status.failing" = "Gagal";
+"status.not_supported" = "Tidak Didukung";
+"status.protected" = "Dilindungi";
+"status.running" = "Berjalan";
+"status.nominal" = "Nominal";
+"status.fair" = "Cukup";
+"status.serious" = "Serius";
+"status.critical" = "Kritis";
+"status.low" = "Rendah";
+"status.enabled" = "Aktif";
+"status.disabled" = "Nonaktif";
+"status.indexing" = "Mengindeks";
+"status.unknown" = "Tidak Diketahui";
+"status.reading" = "Membaca";
+"status.checking" = "Memeriksa...";
+"status.no_battery" = "Baterai internal tidak terdeteksi";
+"status.charging" = "Mengisi daya";
+"status.discharging" = "Menggunakan baterai";
+"status.ac_connected" = "Terhubung AC";
+"status.full" = "Penuh";
+"status.na" = "N/A";
+"status.read_only" = "Baca saja";
+"source.native_nvme" = "Native NVMe";
+"source.smartctl" = "smartctl";
+"source.diskutil" = "OS Diskutil";
+"source.unavailable" = "Tidak Tersedia";
+
+/* Banners */
+"banner.translocation" = "SysPane berjalan dari path translokasi. Pindahkan ke /Applications agar berjalan normal.";
+"banner.fda_limited" = "Akses Disk Penuh terbatas. Sebagian folder cache browser dan sistem tidak dapat dipindai.";
+
+/* Overview */
+"overview.ssd_free" = "RUANG BEBAS SSD";
+"overview.ssd_health" = "KESEHATAN SSD";
+"overview.battery" = "BATERAI";
+"overview.ram_swap" = "RAM & SWAP";
+"overview.system_state" = "Status Sistem";
+"overview.thermal_state" = "Status Termal";
+"overview.spotlight_indexing" = "Indeks Spotlight";
+"overview.boot_volume" = "Volume Boot";
+"overview.architecture" = "Arsitektur";
+"overview.purgeable_format" = "Purgeable: %@";
+"overview.reading_volume" = "Membaca volume...";
+"overview.written_source_format" = "Tertulis: %.1f TB · %@";
+"overview.source_format" = "Sumber: %@";
+"overview.checking_smart" = "Memeriksa status SMART...";
+"overview.cycles_format" = "Siklus: %d · %@";
+"overview.swap_used_format" = "Swap Terpakai: %@";
+
+/* Cleaner */
+"cleaner.selected_format" = "Dipilih: %@ · %d item";
+"cleaner.tier1_title" = "Tier 1 — Aman";
+"cleaner.tier2_title" = "Tier 2 — Dapat Diunduh Ulang";
+"cleaner.tier3_title" = "Tier 3 — Dilindungi";
+"cleaner.alert_title" = "Pindahkan Item Terpilih ke Trash?";
+"cleaner.alert_message_format" = "%d item (%@) akan dipindahkan ke Trash. Path terlindungi dan aplikasi aktif tetap terkunci.";
+"cleaner.report_format" = "Memindahkan %d item (%@) ke Trash · %d dilewati";
+"cleaner.show_skipped" = "Lihat yang Dilewati";
+"cleaner.hide_details" = "Sembunyikan Detail";
+"cleaner.more_skipped_format" = "...dan %d lainnya (lihat Log Audit).";
+"cleaner.no_directories" = "Tidak ada direktori terdeteksi.";
+"cleaner.fda_required" = "Perlu FDA";
+
+/* Storage & SSD */
+"storage.apfs_volume" = "Volume APFS";
+"storage.used" = "Terpakai";
+"storage.purgeable" = "Purgeable";
+"storage.free" = "Bebas";
+"storage.total_capacity" = "Kapasitas Total";
+"storage.available_important" = "Tersedia (Penting)";
+"storage.free_standard" = "Bebas (Standar)";
+"storage.boot_disk" = "Disk Boot";
+"storage.smart_health" = "Kesehatan SMART";
+"storage.health" = "Kesehatan";
+"storage.available_spare" = "Cadangan Tersedia";
+"storage.data_written" = "Data Tertulis";
+"storage.temperature" = "Suhu";
+"storage.power_on_hours" = "Jam Menyala";
+"storage.media_errors" = "Error Media";
+"storage.os_smart_status" = "Status SMART OS";
+"storage.local_snapshots" = "Snapshot Lokal APFS";
+"storage.no_snapshots" = "Tidak ada snapshot lokal ditemukan";
+"storage.snapshot" = "Snapshot";
+"storage.boot_camp_partition" = "Partisi Boot Camp";
+"storage.bootcamp_free_format" = "%@ bebas / %@";
+
+/* Battery */
+"battery.health" = "KESEHATAN";
+"battery.cycle_count" = "JUMLAH SIKLUS";
+"battery.state" = "STATUS";
+"battery.specifications" = "Spesifikasi";
+"battery.max_design" = "Maks Saat Ini / Desain";
+"battery.current_charge" = "Daya Saat Ini";
+"battery.voltage" = "Tegangan";
+"battery.amperage" = "Arus";
+"battery.power_draw" = "Daya Instan";
+"battery.adapter_rated" = "Kapasitas Adaptor";
+"battery.time_estimate" = "Estimasi Waktu";
+"battery.temperature" = "Suhu";
+"battery.not_connected" = "Tidak terhubung";
+"battery.desktop_description" = "Mac ini tampaknya menggunakan daya AC langsung tanpa baterai internal.";
+
+/* System & Startup */
+"system.memory_swap" = "Memori & Swap";
+"system.page_size_format" = "Ukuran Halaman: %llu B";
+"system.active" = "Aktif";
+"system.wired" = "Wired";
+"system.compressed" = "Terkompresi";
+"system.free" = "Bebas";
+"system.swap_used" = "Swap Terpakai";
+"system.launch_agents" = "LaunchAgents & Daemons";
+"system.read_only_count_format" = "Baca saja · %d";
+"system.no_plists" = "Tidak ada plist pihak ketiga ditemukan";
+"system.scope_user" = "Pengguna";
+"system.scope_system" = "Sistem";
+"system.scope_daemon" = "Daemon";
+"system.state_loaded" = "Dimuat";
+"system.state_idle" = "Siaga";
+"system.quick_actions" = "Aksi Cepat & Dukungan";
+"system.flush_dns" = "Flush DNS Cache";
+"system.restart_finder" = "Restart Finder";
+"system.flush_dns_note" = "Flush DNS Cache memerlukan kata sandi administrator saat diklik.";
+"system.plist_read_error" = "Tidak dapat membaca isi plist.";
+
+/* Settings */
+"settings.custom_exclusions" = "Pengecualian Kustom";
+"settings.no_exclusions" = "Belum ada pengecualian kustom.";
+"settings.permissions_privacy" = "Izin & Privasi";
+"settings.full_disk_access" = "Akses Disk Penuh";
+"settings.local_audit_log" = "Log Audit Lokal";
+"settings.privacy_note" = "SysPane berjalan lokal tanpa telemetri dan tanpa background agent. Satu-satunya permintaan jaringan terjadi saat Anda menekan Periksa Pembaruan secara manual.";
+
+/* Feedback & Updates */
+"feedback.dns_flushed" = "Cache DNS berhasil dibersihkan.";
+"feedback.dns_failed_format" = "Flush DNS dibatalkan atau gagal: %@";
+"feedback.finder_restarted" = "Finder berhasil dimulai ulang.";
+"feedback.finder_failed" = "Gagal memulai ulang Finder.";
+"feedback.diagnostic_copied" = "Ringkasan diagnostik disalin ke clipboard.";
+"feedback.exclusion_save_failed_format" = "Gagal menyimpan pengecualian: %@";
+"feedback.exclusion_remove_failed_format" = "Gagal menghapus pengecualian: %@";
+"update.checking" = "Memeriksa...";
+"update.up_to_date_format" = "Sudah terbaru (v%@).";
+"update.available_format" = "Pembaruan tersedia: %@";
+"update.failed_format" = "Gagal memeriksa pembaruan: %@";
+
+/* Safety Rejections */
+"safety.reject.invalid_url" = "Target bukan URL file lokal yang valid.";
+"safety.reject.empty_path" = "Path target kosong.";
+"safety.reject.outside_home" = "Path target berada di luar direktori home.";
+"safety.reject.is_home_directory" = "Direktori home tidak dapat dipindahkan ke Trash.";
+"safety.reject.symlink_escape" = "Symlink mengarah ke luar direktori home atau ke lokasi terlindungi.";
+"safety.reject.system_path" = "Path sistem dan volume eksternal dilindungi permanen.";
+"safety.reject.protected_path" = "Path cloud, audio/DAW, dan Boot Camp dilindungi permanen.";
+"safety.reject.custom_exclusion" = "Path termasuk dalam daftar Pengecualian Kustom.";
+"safety.reject.cloud_placeholder" = "Item placeholder cloud atau dataless tidak dapat dipindahkan ke Trash.";

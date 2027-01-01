@@ -1,0 +1,279 @@
+import SwiftUI
+import AppKit
+import SysPaneCore
+
+struct SystemStartupView: View {
+    @EnvironmentObject private var appState: AppState
+    @State private var inspectedAgent: LaunchAgentItem?
+    @State private var inspectedPlistText: String = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                HStack(alignment: .center) {
+                    Text(L10n.tr("nav.system", fallback: "System & Startup"))
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(DesignColors.primaryText)
+                    Spacer()
+                    Button(L10n.tr("action.refresh", fallback: "Refresh")) {
+                        appState.refreshAll()
+                    }
+                    .buttonStyle(PrimaryActionButtonStyle())
+                }
+
+                memorySection
+                launchAgentsSection
+                quickActionsSection
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
+        }
+        .sheet(item: $inspectedAgent) { agent in
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(agent.label)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(DesignColors.primaryText)
+                        Text(agent.plistURL.path)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(DesignColors.secondaryText)
+                            .truncationMode(.middle)
+                    }
+                    Spacer()
+                    Button(L10n.tr("action.close", fallback: "Close")) {
+                        inspectedAgent = nil
+                    }
+                    .buttonStyle(SecondaryActionButtonStyle())
+                }
+
+                Divider()
+
+                ScrollView {
+                    Text(inspectedPlistText)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(DesignColors.primaryText)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                        .padding(12)
+                }
+                .background(DesignColors.surfaceBackground)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(DesignColors.separator, lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+            .padding(20)
+            .frame(minWidth: 540, minHeight: 380)
+            .background(DesignColors.windowBackground)
+        }
+    }
+
+    private var memorySection: some View {
+        let mem = appState.systemMetrics?.memory
+        let swap = appState.systemMetrics?.swap
+        let total = max(1, Double(mem?.totalBytes ?? 0))
+
+        let segments: [BarSegment] = [
+            BarSegment(id: "active", fraction: Double(mem?.activeBytes ?? 0) / total, color: DesignColors.primaryText),
+            BarSegment(id: "wired", fraction: Double(mem?.wiredBytes ?? 0) / total, color: DesignColors.primaryText.opacity(0.65)),
+            BarSegment(id: "compressed", fraction: Double(mem?.compressedBytes ?? 0) / total, color: Color.secondary.opacity(0.5)),
+            BarSegment(id: "free", fraction: Double(mem?.freeBytes ?? 0) / total, color: Color.clear)
+        ]
+
+        return VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(L10n.tr("system.memory_swap", fallback: "Memory & Swap")) {
+                if let ps = mem?.pageSize, ps > 0 {
+                    Text(L10n.fmt("system.page_size_format", fallback: "Page Size: %llu B", ps))
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(DesignColors.tertiaryText)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 12) {
+                SegmentedFlatBar(segments: segments, height: 6)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 12)
+
+                Divider()
+
+                VStack(spacing: 0) {
+                    MetricRow(label: L10n.tr("system.active", fallback: "Active"), value: mem.map { ByteFormatter.formatMemoryGiB($0.activeBytes) } ?? "—")
+                    Divider()
+                    MetricRow(label: L10n.tr("system.wired", fallback: "Wired"), value: mem.map { ByteFormatter.formatMemoryGiB($0.wiredBytes) } ?? "—")
+                    Divider()
+                    MetricRow(label: L10n.tr("system.compressed", fallback: "Compressed"), value: mem.map { ByteFormatter.formatMemoryGiB($0.compressedBytes) } ?? "—")
+                    Divider()
+                    MetricRow(label: L10n.tr("system.free", fallback: "Free"), value: mem.map { ByteFormatter.formatMemoryGiB($0.freeBytes) } ?? "—")
+                    Divider()
+                    MetricRow(
+                        label: L10n.tr("system.swap_used", fallback: "Swap Used"),
+                        value: swap.map { "\(ByteFormatter.formatMemoryGiB($0.usedBytes)) / \(ByteFormatter.formatMemoryGiB($0.totalBytes))" } ?? "—"
+                    )
+                }
+            }
+            .background(DesignColors.surfaceBackground)
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(DesignColors.separator, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+
+    private var launchAgentsSection: some View {
+        let agents = appState.launchAgents
+        return VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(L10n.tr("system.launch_agents", fallback: "LaunchAgents & Daemons")) {
+                Text(L10n.fmt("system.read_only_count_format", fallback: "Read-only · %d", agents.count))
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(DesignColors.tertiaryText)
+            }
+
+            VStack(spacing: 0) {
+                if agents.isEmpty {
+                    MetricRow(label: L10n.tr("system.no_plists", fallback: "No third-party plists found"), value: "0", tone: .neutral)
+                } else {
+                    ForEach(Array(agents.enumerated()), id: \.element.id) { index, agent in
+                        HStack(spacing: 12) {
+                            Text(agent.label)
+                                .font(.system(size: 12, design: .monospaced))
+                                .foregroundColor(DesignColors.primaryText)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .help(agent.plistURL.path)
+                            Spacer(minLength: 8)
+                            Text(scopeLabel(agent.scope))
+                                .font(.system(size: 11))
+                                .foregroundColor(DesignColors.secondaryText)
+                                .frame(width: 56, alignment: .trailing)
+                            Text(stateLabel(agent.state))
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundColor(DesignColors.secondaryText)
+                                .frame(width: 56, alignment: .trailing)
+                            Button(L10n.tr("action.reveal_in_finder", fallback: "Reveal")) {
+                                NSWorkspace.shared.activateFileViewerSelecting([agent.plistURL])
+                            }
+                            .buttonStyle(.plain)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(DesignColors.primaryText)
+                            Button(L10n.tr("action.inspect", fallback: "Inspect")) {
+                                inspectPlist(agent)
+                            }
+                            .buttonStyle(.plain)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(DesignColors.secondaryText)
+                        }
+                        .frame(minHeight: 28)
+                        .padding(.horizontal, 12)
+                        if index < agents.count - 1 {
+                            Divider()
+                        }
+                    }
+                }
+            }
+            .background(DesignColors.surfaceBackground)
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(DesignColors.separator, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+
+    private var quickActionsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(L10n.tr("system.quick_actions", fallback: "Quick Actions & Support"))
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Button(L10n.tr("system.flush_dns", fallback: "Flush DNS Cache")) {
+                            appState.flushDNSCache()
+                        }
+                        .buttonStyle(SecondaryActionButtonStyle())
+                    }
+
+                    Button(L10n.tr("system.restart_finder", fallback: "Restart Finder")) {
+                        appState.restartFinder()
+                    }
+                    .buttonStyle(SecondaryActionButtonStyle())
+
+                    Button(L10n.tr("action.copy_diagnostic_info", fallback: "Copy Diagnostic Info")) {
+                        appState.copyDiagnosticInfo()
+                    }
+                    .buttonStyle(SecondaryActionButtonStyle())
+
+                    Button(L10n.tr("action.check_for_updates", fallback: "Check for Updates")) {
+                        appState.checkForUpdates()
+                    }
+                    .buttonStyle(SecondaryActionButtonStyle())
+                    .disabled(appState.isCheckingUpdates)
+
+                    Spacer()
+                }
+
+                Text(L10n.tr("system.flush_dns_note", fallback: "Flush DNS Cache requires administrator password when clicked."))
+                    .font(.system(size: 11))
+                    .foregroundColor(DesignColors.tertiaryText)
+
+                if let feedback = appState.actionFeedback {
+                    Text(feedback)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(DesignColors.secondaryText)
+                }
+
+                if let status = appState.updateStatusText {
+                    HStack(spacing: 8) {
+                        Text(status)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(DesignColors.secondaryText)
+                        if let url = appState.updateReleaseURL {
+                            Button(L10n.tr("action.open_release_page", fallback: "Open Release Page")) {
+                                NSWorkspace.shared.open(url)
+                            }
+                            .buttonStyle(.plain)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(DesignColors.primaryText)
+                        }
+                    }
+                }
+            }
+            .padding(12)
+            .background(DesignColors.surfaceBackground)
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(DesignColors.separator, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+
+    private func inspectPlist(_ agent: LaunchAgentItem) {
+        if let content = try? String(contentsOf: agent.plistURL, encoding: .utf8) {
+            inspectedPlistText = content
+        } else if let data = try? Data(contentsOf: agent.plistURL),
+                  let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) {
+            inspectedPlistText = String(describing: plist)
+        } else {
+            inspectedPlistText = L10n.tr("system.plist_read_error", fallback: "Unable to read plist contents.")
+        }
+        inspectedAgent = agent
+    }
+
+    private func scopeLabel(_ scope: LaunchAgentScope) -> String {
+        switch scope {
+        case .userAgent: return L10n.tr("system.scope_user", fallback: "User")
+        case .systemAgent: return L10n.tr("system.scope_system", fallback: "System")
+        case .systemDaemon: return L10n.tr("system.scope_daemon", fallback: "Daemon")
+        }
+    }
+
+    private func stateLabel(_ state: LaunchAgentState) -> String {
+        switch state {
+        case .loaded: return L10n.tr("system.state_loaded", fallback: "Loaded")
+        case .idle: return L10n.tr("system.state_idle", fallback: "Idle")
+        }
+    }
+}

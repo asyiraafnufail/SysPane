@@ -1,0 +1,29 @@
+# Build & SwiftPM
+.build/
+build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# AI / Agent instructions, plans & local tool directories
+AGENTS.md
+AGENTS.local.md
+docs/AGENT_PLAN.md
+CLAUDE.md
+GEMINI.md
+CODEX.md
+.cursorrules
+.windsurfrules
+.clinerules
+.agent/
+.agents/
+.gemini/
+.claude/
+.codex/
+.cursor/
+.windsurf/
+.copilot/
+.aider*

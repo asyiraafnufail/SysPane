@@ -1,0 +1,57 @@
+name: Release & CI
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show toolchain info
+        run: |
+          sw_vers
+          xcode-select -p
+          swift --version
+
+      - name: Run unit tests (XCTest)
+        run: swift test
+
+      - name: Run CoreSelfCheck
+        run: swift run CoreSelfCheck
+
+      - name: Build Universal DMG (when app target exists)
+        if: hashFiles('Sources/App/**') != ''
+        run: |
+          ./scripts/build-app.sh --universal --dmg
+          lipo -info build/SysPane.app/Contents/MacOS/SysPane
+          codesign --verify --deep --strict build/SysPane.app
+          cat build/SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        if: hashFiles('build/*.dmg') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: SysPane-universal-dmg
+          path: |
+            build/*.dmg
+            build/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') && hashFiles('build/*.dmg') != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/*.dmg
+            build/SHA256SUMS.txt
+          generate_release_notes: true

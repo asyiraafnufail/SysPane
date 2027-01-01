@@ -1,0 +1,4 @@
+module CSmartBridge {
+    header "CSmartBridge.h"
+    export *
+}
