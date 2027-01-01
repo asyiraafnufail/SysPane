@@ -44,9 +44,25 @@ enum NavigationTab: String, CaseIterable, Identifiable {
     }
 }
 
+struct CleanerSelectionSummary {
+    let entries: [CacheEntry]
+    let totalBytes: Int64
+    let totalItems: Int
+}
+
 @MainActor
 final class AppState: ObservableObject {
-    @Published var selectedTab: NavigationTab = .overview
+    @Published var selectedTab: NavigationTab = .overview {
+        didSet {
+            guard selectedTab != oldValue else { return }
+            if selectedTab == .cleaner {
+                stopPolling()
+            } else if isWindowActive {
+                pollInProcessMetrics()
+                startPollingIfNeeded()
+            }
+        }
+    }
     @Published var systemMetrics: SystemMetricsSnapshot?
     @Published var battery: BatteryInfo?
     @Published var storage: StorageOverview?
@@ -84,12 +100,11 @@ final class AppState: ObservableObject {
     private var pollTimer: Timer?
     private var scanTask: Task<Void, Never>?
     private var refreshTask: Task<Void, Never>?
+    private var trashTask: Task<Void, Never>?
 
     init() {
-        customExclusions = exclusionStore.load()
-        fdaStatus = PermissionsChecker.checkFullDiskAccess()
+        // Keep main-thread init ultra fast: only cheap in-process metrics, defer disk/TCC I/O to refreshAll().
         battery = BatteryService.readCurrentBattery()
-        // Populate immediate in-process metrics so first frame has real numbers.
         systemMetrics = SystemMetricsSnapshot(
             memory: SystemMetricsService.readMemoryInfo(),
             swap: SystemMetricsService.readSwapInfo(),
@@ -99,7 +114,6 @@ final class AppState: ObservableObject {
             osVersion: SystemMetricsService.osVersionString,
             hardwareModel: SystemMetricsService.readHardwareModel()
         )
-        loadCatalogPreview()
         refreshAll()
         startPollingIfNeeded()
     }
@@ -108,11 +122,12 @@ final class AppState: ObservableObject {
         pollTimer?.invalidate()
         scanTask?.cancel()
         refreshTask?.cancel()
+        trashTask?.cancel()
     }
 
     func setWindowActive(_ active: Bool) {
         isWindowActive = active
-        if active {
+        if active && selectedTab != .cleaner {
             pollInProcessMetrics()
             startPollingIfNeeded()
         } else {
@@ -121,12 +136,14 @@ final class AppState: ObservableObject {
     }
 
     private func startPollingIfNeeded() {
-        guard isWindowActive, pollTimer == nil else { return }
-        pollTimer = Timer.scheduledTimer(withTimeInterval: 4.0, repeats: true) { [weak self] _ in
+        guard isWindowActive, selectedTab != .cleaner, pollTimer == nil else { return }
+        let timer = Timer.scheduledTimer(withTimeInterval: 4.0, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.pollInProcessMetrics()
             }
         }
+        timer.tolerance = 0.5
+        pollTimer = timer
     }
 
     private func stopPolling() {
@@ -134,49 +151,82 @@ final class AppState: ObservableObject {
         pollTimer = nil
     }
 
-    /// Lightweight in-process polling (zero subprocess spawning).
+    /// Lightweight, tab-aware in-process polling (zero subprocess spawning, diff-checked before publishing).
     private func pollInProcessMetrics() {
-        guard isWindowActive else { return }
-        battery = BatteryService.readCurrentBattery()
-        if let current = systemMetrics {
-            systemMetrics = SystemMetricsSnapshot(
-                memory: SystemMetricsService.readMemoryInfo(),
-                swap: SystemMetricsService.readSwapInfo(),
-                thermal: SystemMetricsService.readThermalLevel(),
-                spotlight: current.spotlight,
-                architecture: current.architecture,
-                osVersion: current.osVersion,
-                hardwareModel: current.hardwareModel
-            )
+        guard isWindowActive, selectedTab != .cleaner else { return }
+
+        if selectedTab == .overview || selectedTab == .battery {
+            let latestBattery = BatteryService.readCurrentBattery()
+            if latestBattery != battery {
+                battery = latestBattery
+            }
         }
-        if let currentStorage = storage {
-            let apfs = StorageService.readAPFSStorage(
-                bootDiskIdentifier: currentStorage.apfs.bootDiskIdentifier,
-                bootDiskMediaName: currentStorage.apfs.bootDiskMediaName
-            )
-            storage = StorageOverview(
-                apfs: apfs,
-                smart: currentStorage.smart,
-                snapshots: currentStorage.snapshots,
-                bootCampVolumes: currentStorage.bootCampVolumes
-            )
+
+        if selectedTab == .overview || selectedTab == .system {
+            if let current = systemMetrics {
+                let updatedMetrics = SystemMetricsSnapshot(
+                    memory: SystemMetricsService.readMemoryInfo(),
+                    swap: SystemMetricsService.readSwapInfo(),
+                    thermal: SystemMetricsService.readThermalLevel(),
+                    spotlight: current.spotlight,
+                    architecture: current.architecture,
+                    osVersion: current.osVersion,
+                    hardwareModel: current.hardwareModel
+                )
+                if updatedMetrics != current {
+                    systemMetrics = updatedMetrics
+                }
+            }
+        }
+
+        if selectedTab == .overview || selectedTab == .storage {
+            if let currentStorage = storage {
+                let apfs = StorageService.readAPFSStorage(
+                    bootDiskIdentifier: currentStorage.apfs.bootDiskIdentifier,
+                    bootDiskMediaName: currentStorage.apfs.bootDiskMediaName
+                )
+                if apfs != currentStorage.apfs {
+                    storage = StorageOverview(
+                        apfs: apfs,
+                        smart: currentStorage.smart,
+                        snapshots: currentStorage.snapshots,
+                        bootCampVolumes: currentStorage.bootCampVolumes
+                    )
+                }
+            }
         }
     }
 
     func refreshAll() {
         refreshTask?.cancel()
         isRefreshing = true
+        let store = exclusionStore
+        let needsInitialCatalog = cacheEntries.isEmpty && !isScanning
+
         refreshTask = Task.detached(priority: .utility) { [weak self] in
-            let metrics = await SystemMetricsService.readSnapshot()
+            async let metricsTask = SystemMetricsService.readSnapshot()
+            async let storageTask = StorageService.loadOverview()
+            async let agentsTask = LaunchAgentService.loadAll()
+
+            let loadedExclusions = store.load()
             let bat = BatteryService.readCurrentBattery()
-            let storageOverview = await StorageService.loadOverview()
-            let agents = await LaunchAgentService.loadAll()
             let fda = PermissionsChecker.checkFullDiskAccess()
             let translocated = TranslocationCheck.isCurrentAppTranslocated
+
+            let (metrics, storageOverview, agents) = await (metricsTask, storageTask, agentsTask)
+
+            var initialCatalog: [CacheEntry]?
+            if needsInitialCatalog {
+                initialCatalog = CacheCatalog.discover(
+                    customExclusions: loadedExclusions,
+                    bootCampVolumes: storageOverview.bootCampVolumes
+                )
+            }
 
             guard !Task.isCancelled else { return }
             await MainActor.run { [weak self] in
                 guard let self = self else { return }
+                self.customExclusions = loadedExclusions
                 self.systemMetrics = metrics
                 self.battery = bat
                 self.storage = storageOverview
@@ -184,33 +234,41 @@ final class AppState: ObservableObject {
                 self.fdaStatus = fda
                 self.isTranslocated = translocated
                 self.isRefreshing = false
-                if !self.isScanning && self.cacheEntries.allSatisfy({ $0.sizeBytes == 0 }) {
-                    self.loadCatalogPreview()
+                if let initialCatalog = initialCatalog, !self.isScanning && self.cacheEntries.isEmpty {
+                    self.cacheEntries = initialCatalog
                 }
             }
         }
     }
 
-    func loadCatalogPreview() {
+    func reloadCatalogPreview() {
+        let exclusions = customExclusions
         let bootCamp = storage?.bootCampVolumes ?? []
-        cacheEntries = CacheCatalog.discover(
-            customExclusions: customExclusions,
-            bootCampVolumes: bootCamp
-        )
+        Task.detached(priority: .utility) { [weak self] in
+            let entries = CacheCatalog.discover(
+                customExclusions: exclusions,
+                bootCampVolumes: bootCamp
+            )
+            guard !Task.isCancelled else { return }
+            await MainActor.run { [weak self] in
+                guard let self = self, !self.isScanning else { return }
+                self.cacheEntries = entries
+            }
+        }
     }
 
     // MARK: Cleaner Actions
 
-    var selectedCacheEntries: [CacheEntry] {
-        cacheEntries.filter { selectedCacheIDs.contains($0.id) && $0.isSelectable }
-    }
-
-    var selectedCacheBytes: Int64 {
-        selectedCacheEntries.reduce(0) { $0 + $1.sizeBytes }
-    }
-
-    var selectedCacheItemCount: Int {
-        selectedCacheEntries.reduce(0) { $0 + $1.itemCount }
+    var cleanerSelectionSummary: CleanerSelectionSummary {
+        var entries: [CacheEntry] = []
+        var bytes: Int64 = 0
+        var items = 0
+        for entry in cacheEntries where selectedCacheIDs.contains(entry.id) && entry.isSelectable {
+            entries.append(entry)
+            bytes += entry.sizeBytes
+            items += entry.itemCount
+        }
+        return CleanerSelectionSummary(entries: entries, totalBytes: bytes, totalItems: items)
     }
 
     func startScan() {
@@ -237,7 +295,6 @@ final class AppState: ObservableObject {
                 self.cacheEntries = scanned
                 self.isScanning = false
                 if !wasCancelled {
-                    // Pre-select nothing in Tier 2; keep Tier 1 unchecked until user chooses explicitly or leave ready.
                     self.selectedCacheIDs = []
                 }
             }
@@ -259,13 +316,16 @@ final class AppState: ObservableObject {
     }
 
     func moveSelectedToTrash() {
-        let targets = selectedCacheEntries
+        let targets = cleanerSelectionSummary.entries
         guard !targets.isEmpty, !isMovingToTrash else { return }
         isMovingToTrash = true
         let exclusions = customExclusions
         let auditLog = auditLogService
+        let bootCamp = storage?.bootCampVolumes ?? []
+        let runningApps = CacheCatalog.currentRunningApps()
 
-        Task.detached(priority: .utility) { [weak self] in
+        trashTask?.cancel()
+        trashTask = Task.detached(priority: .utility) { [weak self] in
             let report = await CacheCleanerService.moveSelectedToTrash(
                 entries: targets,
                 customExclusions: exclusions,
@@ -274,7 +334,8 @@ final class AppState: ObservableObject {
             let updatedEntries = await CacheCleanerService.scan(
                 entries: CacheCatalog.discover(
                     customExclusions: exclusions,
-                    bootCampVolumes: []
+                    runningApps: runningApps,
+                    bootCampVolumes: bootCamp
                 )
             )
 
@@ -284,7 +345,18 @@ final class AppState: ObservableObject {
                 self.selectedCacheIDs.removeAll()
                 self.cacheEntries = updatedEntries
                 self.isMovingToTrash = false
-                self.pollInProcessMetrics()
+                if let currentStorage = self.storage {
+                    let apfs = StorageService.readAPFSStorage(
+                        bootDiskIdentifier: currentStorage.apfs.bootDiskIdentifier,
+                        bootDiskMediaName: currentStorage.apfs.bootDiskMediaName
+                    )
+                    self.storage = StorageOverview(
+                        apfs: apfs,
+                        smart: currentStorage.smart,
+                        snapshots: currentStorage.snapshots,
+                        bootCampVolumes: currentStorage.bootCampVolumes
+                    )
+                }
             }
         }
     }
@@ -292,7 +364,7 @@ final class AppState: ObservableObject {
     func addExclusion(path: String) {
         do {
             customExclusions = try exclusionStore.add(path)
-            loadCatalogPreview()
+            reloadCatalogPreview()
         } catch {
             actionFeedback = L10n.fmt("feedback.exclusion_save_failed_format", fallback: "Failed to save exclusion: %@", error.localizedDescription)
         }
@@ -301,7 +373,7 @@ final class AppState: ObservableObject {
     func removeExclusion(path: String) {
         do {
             customExclusions = try exclusionStore.remove(path)
-            loadCatalogPreview()
+            reloadCatalogPreview()
         } catch {
             actionFeedback = L10n.fmt("feedback.exclusion_remove_failed_format", fallback: "Failed to remove exclusion: %@", error.localizedDescription)
         }

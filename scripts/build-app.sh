@@ -119,7 +119,7 @@ else
             -o "$OBJ_DIR/SysPaneCore.o"
 
         echo "==> Compiling SysPane app binary..."
-        swiftc -O -parse-as-library \
+        swiftc -O -parse-as-library -whole-module-optimization \
             -target "${HOST_ARCH}-apple-macosx13.0" \
             -sdk "$SDK" \
             -I "$OBJ_DIR" \
@@ -128,12 +128,14 @@ else
             "$OBJ_DIR/SysPaneCore.o" \
             "${EXTRA_OBJS[@]}" \
             -framework SwiftUI -framework AppKit -framework IOKit -framework CoreFoundation \
+            -Xlinker -dead_strip \
             -o "$MACOS_DIR/$PRODUCT_NAME"
     fi
     ARCH_TAG="$(uname -m)"
 fi
 
 chmod +x "$MACOS_DIR/$PRODUCT_NAME"
+strip -x "$MACOS_DIR/$PRODUCT_NAME"
 
 echo "==> Copying Info.plist and localizations..."
 cp "$ROOT_DIR/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"

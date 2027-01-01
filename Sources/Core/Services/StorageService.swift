@@ -348,11 +348,15 @@ public enum StorageService {
     }
 
     public static func loadOverview() async -> StorageOverview {
-        let boot = await resolvePhysicalBootDisk()
+        async let bootTask = resolvePhysicalBootDisk()
+        async let snapshotsTask = readLocalSnapshots()
+        async let bootCampTask = readBootCampVolumes()
+
+        let boot = await bootTask
         let apfs = readAPFSStorage(bootDiskIdentifier: boot.wholeDisk, bootDiskMediaName: boot.mediaName)
-        let smart = await readSmartHealth(wholeDisk: boot.wholeDisk, diskutilStatus: boot.smartStatus, mediaName: boot.mediaName)
-        let snapshots = await readLocalSnapshots()
-        let bootCamp = await readBootCampVolumes()
+        async let smartTask = readSmartHealth(wholeDisk: boot.wholeDisk, diskutilStatus: boot.smartStatus, mediaName: boot.mediaName)
+
+        let (smart, snapshots, bootCamp) = await (smartTask, snapshotsTask, bootCampTask)
         return StorageOverview(apfs: apfs, smart: smart, snapshots: snapshots, bootCampVolumes: bootCamp)
     }
 

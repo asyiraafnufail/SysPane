@@ -131,7 +131,7 @@ struct SystemStartupView: View {
                     .foregroundColor(DesignColors.tertiaryText)
             }
 
-            VStack(spacing: 0) {
+            LazyVStack(spacing: 0) {
                 if agents.isEmpty {
                     MetricRow(label: L10n.tr("system.no_plists", fallback: "No third-party plists found"), value: "0", tone: .neutral)
                 } else {
@@ -251,15 +251,36 @@ struct SystemStartupView: View {
     }
 
     private func inspectPlist(_ agent: LaunchAgentItem) {
-        if let content = try? String(contentsOf: agent.plistURL, encoding: .utf8) {
-            inspectedPlistText = content
-        } else if let data = try? Data(contentsOf: agent.plistURL),
-                  let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) {
-            inspectedPlistText = String(describing: plist)
-        } else {
-            inspectedPlistText = L10n.tr("system.plist_read_error", fallback: "Unable to read plist contents.")
-        }
+        let url = agent.plistURL
+        inspectedPlistText = L10n.tr("status.reading", fallback: "Reading...")
         inspectedAgent = agent
+        let maxBytes = 512 * 1024
+
+        Task.detached(priority: .userInitiated) {
+            let text: String
+            if let handle = try? FileHandle(forReadingFrom: url) {
+                defer { try? handle.close() }
+                let data = (try? handle.read(upToCount: maxBytes + 1)) ?? Data()
+                let truncated = data.count > maxBytes
+                let slice = truncated ? data.prefix(maxBytes) : data[...]
+                if let utf8 = String(data: slice, encoding: .utf8) {
+                    text = truncated ? (utf8 + "\n\n... [Truncated at 512 KB]") : utf8
+                } else if !truncated,
+                          let plist = try? PropertyListSerialization.propertyList(from: Data(slice), options: [], format: nil) {
+                    text = String(describing: plist)
+                } else {
+                    text = L10n.tr("system.plist_read_error", fallback: "Unable to read plist contents.")
+                }
+            } else {
+                text = L10n.tr("system.plist_read_error", fallback: "Unable to read plist contents.")
+            }
+
+            await MainActor.run {
+                if inspectedAgent?.id == agent.id {
+                    inspectedPlistText = text
+                }
+            }
+        }
     }
 
     private func scopeLabel(_ scope: LaunchAgentScope) -> String {

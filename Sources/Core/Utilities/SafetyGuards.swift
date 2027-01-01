@@ -82,12 +82,14 @@ public enum SafetyGuards {
     public static func isAllowedForTrash(
         url: URL,
         customExclusions: [String] = [],
+        preNormalizedExclusions: Bool = false,
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         fileManager: FileManager = .default
     ) -> Bool {
         if case .allowed = validateForTrash(
             url: url,
             customExclusions: customExclusions,
+            preNormalizedExclusions: preNormalizedExclusions,
             homeDirectory: homeDirectory,
             fileManager: fileManager
         ) {
@@ -99,6 +101,7 @@ public enum SafetyGuards {
     public static func validateForTrash(
         url: URL,
         customExclusions: [String] = [],
+        preNormalizedExclusions: Bool = false,
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         fileManager: FileManager = .default
     ) -> SafetyValidationResult {
@@ -152,9 +155,6 @@ public enum SafetyGuards {
         let resolvedInsideHome = hasPathPrefix(resolvedPath, homePrefix: canonicalHomePrefix)
         guard resolvedInsideHome else {
             if isSymlink && originalInsideHome {
-                if isSystemOrVolumePath(resolvedPath) {
-                    return .rejected(.symlinkEscapesHome(linkPath: originalPath, targetPath: resolvedPath))
-                }
                 return .rejected(.symlinkEscapesHome(linkPath: originalPath, targetPath: resolvedPath))
             }
             if isSystemOrVolumePath(resolvedPath) {
@@ -191,9 +191,9 @@ public enum SafetyGuards {
         }
 
         // Check user Custom Exclusions.
-        let normalizedExclusions = customExclusions
-            .map { ExclusionStore.normalizePath($0) }
-            .filter { !$0.isEmpty }
+        let normalizedExclusions = preNormalizedExclusions
+            ? customExclusions.filter { !$0.isEmpty }
+            : customExclusions.map { ExclusionStore.normalizePath($0) }.filter { !$0.isEmpty }
         for exclusion in normalizedExclusions {
             let cleanExclusion = stripTrailingSlash(exclusion)
             if isEqualOrInside(resolvedPath, directory: cleanExclusion)

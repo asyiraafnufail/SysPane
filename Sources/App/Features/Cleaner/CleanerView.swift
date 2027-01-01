@@ -8,6 +8,14 @@ struct CleanerView: View {
     @State private var tier3Expanded = false
     @State private var showTrashConfirm = false
     @State private var showSkippedDetails = false
+    @State private var focusedEntryID: String?
+
+    private var visibleNavigableEntries: [CacheEntry] {
+        var result: [CacheEntry] = []
+        if tier1Expanded { result.append(contentsOf: tier1Entries) }
+        if tier2Expanded { result.append(contentsOf: tier2Entries) }
+        return result
+    }
 
     private var tier1Entries: [CacheEntry] {
         appState.cacheEntries.filter { $0.tier == .tier1Safe }
@@ -32,6 +40,7 @@ struct CleanerView: View {
                 }
 
                 // Top action bar
+                let summary = appState.cleanerSelectionSummary
                 HStack(spacing: 12) {
                     if appState.isScanning {
                         Button(L10n.tr("action.cancel", fallback: "Cancel")) {
@@ -46,7 +55,7 @@ struct CleanerView: View {
                         .disabled(appState.isMovingToTrash)
                     }
 
-                    Text(L10n.fmt("cleaner.selected_format", fallback: "Selected: %@ · %d items", ByteFormatter.formatDisk(appState.selectedCacheBytes), appState.selectedCacheItemCount))
+                    Text(L10n.fmt("cleaner.selected_format", fallback: "Selected: %@ · %d items", ByteFormatter.formatDisk(summary.totalBytes), summary.totalItems))
                         .font(.system(size: 12, weight: .regular, design: .monospaced))
                         .monospacedDigit()
                         .foregroundColor(DesignColors.secondaryText)
@@ -58,7 +67,7 @@ struct CleanerView: View {
                         showTrashConfirm = true
                     }
                     .buttonStyle(SecondaryActionButtonStyle())
-                    .disabled(appState.selectedCacheEntries.isEmpty || appState.isScanning || appState.isMovingToTrash)
+                    .disabled(summary.entries.isEmpty || appState.isScanning || appState.isMovingToTrash)
                 }
 
                 // Inline cleanup report
@@ -119,7 +128,55 @@ struct CleanerView: View {
                 appState.moveSelectedToTrash()
             }
         } message: {
-            Text(L10n.fmt("cleaner.alert_message_format", fallback: "%d items (%@) will be moved to Trash. Protected paths and running apps remain locked.", appState.selectedCacheItemCount, ByteFormatter.formatDisk(appState.selectedCacheBytes)))
+            let summary = appState.cleanerSelectionSummary
+            Text(L10n.fmt("cleaner.alert_message_format", fallback: "%d items (%@) will be moved to Trash. Protected paths and running apps remain locked.", summary.totalItems, ByteFormatter.formatDisk(summary.totalBytes)))
+        }
+        .background(
+            Group {
+                if !showTrashConfirm {
+                    Button("") {
+                        toggleFocusedEntry()
+                    }
+                    .keyboardShortcut(.space, modifiers: [])
+                    .opacity(0)
+                    .frame(width: 0, height: 0)
+                    Button("") {
+                        moveFocus(delta: -1)
+                    }
+                    .keyboardShortcut(.upArrow, modifiers: [])
+                    .opacity(0)
+                    .frame(width: 0, height: 0)
+                    Button("") {
+                        moveFocus(delta: 1)
+                    }
+                    .keyboardShortcut(.downArrow, modifiers: [])
+                    .opacity(0)
+                    .frame(width: 0, height: 0)
+                }
+            }
+        )
+    }
+
+    private func toggleFocusedEntry() {
+        guard let id = focusedEntryID,
+              let entry = visibleNavigableEntries.first(where: { $0.id == id }),
+              entry.isSelectable else {
+            return
+        }
+        appState.toggleSelection(for: entry)
+    }
+
+    private func moveFocus(delta: Int) {
+        let items = visibleNavigableEntries
+        guard !items.isEmpty else {
+            focusedEntryID = nil
+            return
+        }
+        if let currentID = focusedEntryID, let idx = items.firstIndex(where: { $0.id == currentID }) {
+            let nextIdx = min(items.count - 1, max(0, idx + delta))
+            focusedEntryID = items[nextIdx].id
+        } else {
+            focusedEntryID = delta > 0 ? items.first?.id : items.last?.id
         }
     }
 
@@ -223,12 +280,19 @@ struct CleanerView: View {
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 } else {
-                    VStack(spacing: 0) {
+                    LazyVStack(spacing: 0) {
                         ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                             CacheEntryRow(
                                 entry: entry,
                                 isSelected: appState.selectedCacheIDs.contains(entry.id),
-                                onToggle: { appState.toggleSelection(for: entry) }
+                                isFocused: focusedEntryID == entry.id,
+                                onToggle: {
+                                    focusedEntryID = entry.id
+                                    appState.toggleSelection(for: entry)
+                                },
+                                onFocus: {
+                                    focusedEntryID = entry.id
+                                }
                             )
                             if index < entries.count - 1 {
                                 Divider()
@@ -250,7 +314,9 @@ struct CleanerView: View {
 private struct CacheEntryRow: View {
     let entry: CacheEntry
     let isSelected: Bool
+    let isFocused: Bool
     let onToggle: () -> Void
+    let onFocus: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -262,7 +328,6 @@ private struct CacheEntryRow: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!entry.isSelectable)
-                .keyboardShortcut(.space, modifiers: [])
             } else {
                 Spacer().frame(width: 14)
             }
@@ -293,7 +358,13 @@ private struct CacheEntryRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+        .background(isFocused ? DesignColors.separator.opacity(0.22) : Color.clear)
         .contentShape(Rectangle())
+        .onTapGesture {
+            if entry.tier != .tier3Protected {
+                onFocus()
+            }
+        }
     }
 
     @ViewBuilder
