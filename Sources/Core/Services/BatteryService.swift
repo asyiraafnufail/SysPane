@@ -19,7 +19,7 @@ public enum BatteryService {
             chargePercent = nil
         }
 
-        let powerWatts = Double(abs(raw.instantAmperageMA)) * Double(max(0, raw.voltageMV)) / 1_000_000.0
+        let powerWatts = Double(raw.instantAmperageMA.magnitude) * Double(max(0, raw.voltageMV)) / 1_000_000.0
 
         let timeEstimate: Int?
         if let minutes = raw.timeRemainingMinutes, minutes > 0 && minutes != 65535 {
@@ -119,9 +119,10 @@ public enum BatteryService {
 
         var adapterWatts: Int?
         var adapterName: String?
-        if let rawList = props["AppleRawAdapterDetails"] as? [[String: Any]], let first = rawList.first {
-            adapterWatts = intValue(first["Watts"])
-            adapterName = first["Name"] as? String
+        if let rawList = props["AppleRawAdapterDetails"] as? [[String: Any]],
+           let chosen = rawList.first(where: { (intValue($0["Watts"]) ?? 0) > 0 }) ?? rawList.first {
+            adapterWatts = intValue(chosen["Watts"])
+            adapterName = chosen["Name"] as? String
         } else if let details = props["AdapterDetails"] as? [String: Any] {
             adapterWatts = intValue(details["Watts"])
             adapterName = details["Name"] as? String

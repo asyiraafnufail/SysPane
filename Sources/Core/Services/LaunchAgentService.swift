@@ -8,11 +8,11 @@ public enum LaunchAgentService {
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty else { continue }
-            let parts = trimmed.split(whereSeparator: { $0 == "\t" || $0 == " " })
+            let parts = trimmed.split(maxSplits: 2, omittingEmptySubsequences: true, whereSeparator: { $0 == "\t" || $0 == " " })
             guard parts.count >= 3 else { continue }
             let pidField = String(parts[0])
             if pidField == "PID" { continue }
-            let label = String(parts[2])
+            let label = String(parts[2]).trimmingCharacters(in: .whitespaces)
             let pid: Int? = (pidField == "-") ? nil : Int(pidField)
             jobs[label] = pid
         }

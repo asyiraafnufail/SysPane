@@ -1,4 +1,5 @@
 import XCTest
+import Darwin
 @testable import SysPaneCore
 
 final class Phase4UtilitiesTests: XCTestCase {

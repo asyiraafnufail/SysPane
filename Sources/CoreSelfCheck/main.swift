@@ -353,7 +353,7 @@ do {
             && SystemMetricsService.parseSpotlightStatus("/:\n\tIndexing...") == .indexing
     )
 
-    let mockLaunchctl = "PID\tStatus\tLabel\n-\t0\tcom.example.agent\n382\t0\tcom.apple.Finder\n"
+    let mockLaunchctl = "PID\tStatus\tLabel\n-\t0\tcom.example.agent\n382\t0\tcom.apple.Finder\n-\t0\tcom.example.My Helper Agent\n"
     let parsedJobs = LaunchAgentService.parseLaunchctlList(mockLaunchctl)
     let mockPlistURL = tempRoot.appendingPathComponent("com.example.agent.plist")
     let mockPlistData = try PropertyListSerialization.data(
@@ -364,8 +364,11 @@ do {
     try mockPlistData.write(to: mockPlistURL)
     let parsedAgent = LaunchAgentService.parseLaunchPlist(at: mockPlistURL, scope: .userAgent, loadedJobs: parsedJobs)
     check(
-        "LaunchAgentService parses launchctl list and plist",
-        parsedAgent?.label == "com.example.agent" && parsedAgent?.state == .loaded(pid: nil) && parsedAgent?.runAtLoad == true
+        "LaunchAgentService parses launchctl list (including spaces) and plist",
+        parsedAgent?.label == "com.example.agent"
+            && parsedAgent?.state == .loaded(pid: nil)
+            && parsedAgent?.runAtLoad == true
+            && parsedJobs.keys.contains("com.example.My Helper Agent")
     )
 
     let mockSnaps = StorageService.parseLocalSnapshots("Snapshots for disk /:\ncom.apple.TimeMachine.2027-01-01-120000.local\n")

@@ -126,10 +126,12 @@ final class Phase2ServicesTests: XCTestCase {
         PID\tStatus\tLabel
         -\t0\tcom.example.idleloaded
         382\t0\tcom.apple.Finder
+        -\t0\tcom.example.My Helper Agent
         """
         let jobs = LaunchAgentService.parseLaunchctlList(launchctlOutput)
-        XCTAssertEqual(jobs.count, 2)
+        XCTAssertEqual(jobs.count, 3)
         XCTAssertTrue(jobs.keys.contains("com.example.idleloaded"))
+        XCTAssertTrue(jobs.keys.contains("com.example.My Helper Agent"))
         XCTAssertNil(jobs["com.example.idleloaded"] ?? 999)
         XCTAssertEqual(jobs["com.apple.Finder"] ?? nil, 382)
 

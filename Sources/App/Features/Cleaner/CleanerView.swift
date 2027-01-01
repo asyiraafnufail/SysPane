@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import SysPaneCore
 
 struct CleanerView: View {
@@ -139,7 +140,7 @@ struct CleanerView: View {
         }
         .background(
             Group {
-                if !showTrashConfirm {
+                if !showTrashConfirm && !appState.showSettingsSheet {
                     Button("") {
                         toggleFocusedEntry()
                     }
@@ -247,9 +248,21 @@ struct CleanerView: View {
         isProtected: Bool,
         showSafeSelectActions: Bool
     ) -> some View {
-        let totalBytes = entries.reduce(Int64(0)) { $0 + $1.sizeBytes }
-        let hasSelectable = entries.contains(where: \.isSelectable)
-        let allSelected = hasSelectable && entries.filter(\.isSelectable).allSatisfy { appState.selectedCacheIDs.contains($0.id) }
+        var totalBytes: Int64 = 0
+        var hasSelectable = false
+        var allSelected = true
+        for entry in entries {
+            totalBytes += entry.sizeBytes
+            if entry.isSelectable {
+                hasSelectable = true
+                if !appState.selectedCacheIDs.contains(entry.id) {
+                    allSelected = false
+                }
+            }
+        }
+        if !hasSelectable {
+            allSelected = false
+        }
         return VStack(alignment: .leading, spacing: 8) {
             SectionHeader(title) {
                 HStack(spacing: 10) {
@@ -377,7 +390,7 @@ private struct CacheEntryRow: View {
 
             Spacer(minLength: 12)
 
-            if FileManager.default.fileExists(atPath: entry.path.path) && entry.path.path.hasPrefix("/") && !entry.path.path.hasPrefix("/dev/") {
+            if entry.status != .missing && entry.path.path.hasPrefix("/") && !entry.path.path.hasPrefix("/dev/") {
                 Button(L10n.tr("action.reveal_in_finder", fallback: "Reveal")) {
                     NSWorkspace.shared.activateFileViewerSelecting([entry.path])
                 }

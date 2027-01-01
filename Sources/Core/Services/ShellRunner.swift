@@ -126,6 +126,7 @@ public enum ShellRunner {
                 readGroup.enter()
                 DispatchQueue.global(qos: .utility).async {
                     let data = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
+                    try? stdoutPipe.fileHandleForReading.close()
                     state.setStdout(data)
                     readGroup.leave()
                 }
@@ -133,6 +134,7 @@ public enum ShellRunner {
                 readGroup.enter()
                 DispatchQueue.global(qos: .utility).async {
                     let data = stderrPipe.fileHandleForReading.readDataToEndOfFile()
+                    try? stderrPipe.fileHandleForReading.close()
                     state.setStderr(data)
                     readGroup.leave()
                 }
