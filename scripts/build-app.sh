@@ -62,8 +62,8 @@ if [[ "$MODE" == "universal" ]]; then
     echo "==> Building $PRODUCT_NAME for x86_64..."
     swift build -c release --arch x86_64 --product "$PRODUCT_NAME"
 
-    ARM64_BIN="$ROOT_DIR/.build/arm64-apple-macosx/release/$PRODUCT_NAME"
-    X86_64_BIN="$ROOT_DIR/.build/x86_64-apple-macosx/release/$PRODUCT_NAME"
+    ARM64_BIN="$(swift build -c release --arch arm64 --show-bin-path)/$PRODUCT_NAME"
+    X86_64_BIN="$(swift build -c release --arch x86_64 --show-bin-path)/$PRODUCT_NAME"
 
     echo "==> Combining binaries with lipo..."
     lipo -create -output "$MACOS_DIR/$PRODUCT_NAME" "$ARM64_BIN" "$X86_64_BIN"

@@ -13,13 +13,13 @@ final class Phase4UtilitiesTests: XCTestCase {
         let json = """
         {
           "tag_name": "v1.0.0",
-          "html_url": "https://github.com/rafanuf/SysPane/releases/tag/v1.0.0",
+          "html_url": "https://github.com/asyiraafnufail/SysPane/releases/tag/v1.0.0",
           "published_at": "2027-01-01T12:00:00Z"
         }
         """.data(using: .utf8)!
         let info = UpdateCheckService.parseLatestRelease(json)
         XCTAssertEqual(info?.tagName, "v1.0.0")
-        XCTAssertEqual(info?.htmlURL.absoluteString, "https://github.com/rafanuf/SysPane/releases/tag/v1.0.0")
+        XCTAssertEqual(info?.htmlURL.absoluteString, "https://github.com/asyiraafnufail/SysPane/releases/tag/v1.0.0")
     }
 
     func testDiagnosticExporterOmitsPersonalIdentifiers() {

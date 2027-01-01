@@ -19,7 +19,7 @@ public enum UpdateCheckResult: Equatable, Sendable {
 }
 
 public enum UpdateCheckService {
-    public static let defaultRepositorySlug = "rafanuf/SysPane"
+    public static let defaultRepositorySlug = "asyiraafnufail/SysPane"
 
     private struct GitHubReleasePayload: Decodable {
         let tag_name: String?

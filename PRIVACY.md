@@ -17,7 +17,7 @@ To operate transparently, SysPane writes only small local configuration and audi
 These files never leave your computer. Deleting `~/Library/Application Support/SysPane/` removes them completely.
 
 ## Optional Network Access
-SysPane only performs a network request when you explicitly click **Check for Updates**. That request fetches public release metadata (`GET https://api.github.com/repos/rafanuf/SysPane/releases/latest`) over HTTPS with no personal identifiers attached.
+SysPane only performs a network request when you explicitly click **Check for Updates**. That request fetches public release metadata (`GET https://api.github.com/repos/asyiraafnufail/SysPane/releases/latest`) over HTTPS with no personal identifiers attached.
 
 ## Permissions Used
 - **Full Disk Access (optional):** Grants read access to protected user cache folders (such as browser caches). You may revoke it anytime in **System Settings → Privacy & Security → Full Disk Access**. Core diagnostics (battery, RAM, disk space, Boot Camp, LaunchAgents) work without it.

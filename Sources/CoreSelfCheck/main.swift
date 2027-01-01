@@ -549,7 +549,7 @@ do {
             && !UpdateCheckService.isNewer(remoteTag: "v0.0.9", currentVersion: "0.1.0")
     )
     let releaseJSON = """
-    {"tag_name":"v1.0.0","html_url":"https://github.com/rafanuf/SysPane/releases/tag/v1.0.0"}
+    {"tag_name":"v1.0.0","html_url":"https://github.com/asyiraafnufail/SysPane/releases/tag/v1.0.0"}
     """.data(using: .utf8)!
     check(
         "UpdateCheckService parses GitHub release payload",
