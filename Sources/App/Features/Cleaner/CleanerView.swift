@@ -390,12 +390,13 @@ private struct CacheEntryRow: View {
                         .foregroundColor(DesignColors.secondaryText)
                         .lineLimit(1)
                 } else {
-                    Text(entry.path.path)
+                    let displayPath = Self.abbreviateHome(entry.path.path)
+                    Text(displayPath)
                         .font(.system(size: 11, weight: .regular, design: .monospaced))
                         .foregroundColor(DesignColors.tertiaryText)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .help(entry.path.path)
+                        .help(displayPath)
                 }
             }
 
@@ -421,6 +422,15 @@ private struct CacheEntryRow: View {
                 onFocus()
             }
         }
+    }
+
+    private static func abbreviateHome(_ path: String) -> String {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        if path == home { return "~" }
+        if path.hasPrefix(home + "/") {
+            return "~" + path.dropFirst(home.count)
+        }
+        return path
     }
 
     @ViewBuilder
